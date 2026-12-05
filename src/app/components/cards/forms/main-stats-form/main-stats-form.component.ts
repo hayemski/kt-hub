@@ -1,17 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Card } from '../../card';
 
 @Component({
   selector: 'app-main-stats-form',
   templateUrl: './main-stats-form.component.html',
-  styleUrls: ['./main-stats-form.component.scss']
+  styleUrls: ['./main-stats-form.component.scss'],
 })
-export class MainStatsFormComponent implements OnInit {
+export class MainStatsFormComponent {
   @Input() card!: Card;
-
-  constructor() { }
-
-  ngOnInit() {
-  }
-
 }

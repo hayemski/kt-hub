@@ -10,7 +10,7 @@ export const WEAPON_TYPES: WeaponType[] = [
   },
   {
     type: 'ranged',
-    pic: '/assets/pics/weptypeM.png',
+    pic: '/assets/pics/weptypeR.png',
   },
   {
     type: 'desc',

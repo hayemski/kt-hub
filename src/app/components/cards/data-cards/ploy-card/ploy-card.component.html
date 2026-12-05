@@ -6,7 +6,7 @@
 
 <div class="text-center o-name">
   <h1 class="p-2 black" style="color:white;">
-    {{ card.ploy?.ployname === "" ? "Ploy Name" : card.ploy?.ployname }} ({{ card.ploy?.CP  }}    CP)
+    {{ card.ploy?.ployname || "Ploy Name" }}<ng-container *ngIf="card.ploy?.CP"> ({{ card.ploy?.CP }} CP)</ng-container>
   </h1>
 </div>
 
@@ -17,6 +17,6 @@
       [innerHTML]="card.ploy?.description | symReplace"
     ></p>
   </div>
-  <img style="height: 200px;  opacity: 0.1;  position: absolute; top: 50%;  left: 50%; pointer-events: none;
+  <img *ngIf="card.svgBckg" alt="" style="height: 200px;  opacity: 0.1;  position: absolute; top: 50%;  left: 50%; pointer-events: none;
   transform: translateX(-50%);" [src]="'/assets/pics/'+card.svgBckg+'.svg'"/>
 </div>

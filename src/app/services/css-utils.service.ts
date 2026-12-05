@@ -1,47 +1,48 @@
 import { ScreenType } from './../models/screen-type';
-import { Injectable, OnDestroy, OnInit } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Injectable, OnDestroy } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+
+export function getScreenType(width: number): ScreenType {
+  if (width <= 480) {
+    return ScreenType.mobile;
+  } else if (width <= 768) {
+    return ScreenType.tablet;
+  } else if (width <= 1024) {
+    return ScreenType.smallDesktop;
+  }
+  return ScreenType.largeDesktop;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class CssUtilsService implements OnDestroy {
-  screenType!: ScreenType;
-  ScreenType$: Subject<ScreenType> = new Subject<ScreenType>();
+  screenType: ScreenType = getScreenType(window.innerWidth);
+  ScreenType$ = new BehaviorSubject<ScreenType>(this.screenType);
 
-  private resizeTimeout: any;
+  private resizeTimeout?: number;
+  private readonly resizeHandler = () => this.onWindowResize();
 
   constructor() {
-    window.addEventListener('resize', this.onWindowResize.bind(this));
+    window.addEventListener('resize', this.resizeHandler);
   }
 
   ngOnDestroy() {
-    window.removeEventListener('resize', this.onWindowResize.bind(this));
+    window.removeEventListener('resize', this.resizeHandler);
+    window.clearTimeout(this.resizeTimeout);
   }
 
   setScreenType(screenType: ScreenType) {
-    if (screenType) {
+    if (screenType !== undefined && screenType !== this.ScreenType$.value) {
       this.ScreenType$.next(screenType);
     }
   }
 
   onWindowResize() {
-    if (this.resizeTimeout) {
-      clearTimeout(this.resizeTimeout);
-    }
+    window.clearTimeout(this.resizeTimeout);
 
-    this.resizeTimeout = setTimeout(() => {
-      const width = window.innerWidth;
-
-      if (width <= 480) {
-        this.screenType = ScreenType.mobile;
-      } else if (width <= 768) {
-        this.screenType = ScreenType.tablet;
-      } else if (width <= 1024) {
-        this.screenType = ScreenType.smallDesktop;
-      } else {
-        this.screenType = ScreenType.largeDesktop;
-      }
+    this.resizeTimeout = window.setTimeout(() => {
+      this.screenType = getScreenType(window.innerWidth);
       this.setScreenType(this.screenType);
     }, 100);
   }

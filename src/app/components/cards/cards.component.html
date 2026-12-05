@@ -1,4 +1,4 @@
-<div [ngStyle]="cardStyle" class="options-card p-4">
+<div class="options-card p-4">
   <mat-card class="mat-card-card" style="padding: 1em">
     <div class="p-2">
       <!-- COLOR OPTIONS -->
@@ -30,7 +30,7 @@
       </div>
     </div>
     <!-- ADVANCED OPTIONS -->
-    <div *ngIf="this.screenType === 3" class="p-2 advanced-options">
+    <div *ngIf="screenType === ScreenType.largeDesktop" class="p-2 advanced-options">
       <mat-accordion>
         <mat-expansion-panel hideToggle>
           <mat-expansion-panel-header>
@@ -126,11 +126,7 @@
     <div class="">
       <div *ngIf="cardType === 'operative'">
         <app-operative-selection
-          [card]="card"
-          [ploys]="ploys"
-          (ployEmitter)="changePloy($event)"
-          [allData]="allData"
-          [operatives]="operatives"
+          [fireteams]="fireteams"
           [weaponForm]="selectionForm"
         ></app-operative-selection>
       </div>
@@ -162,8 +158,8 @@
   </mat-card>
 </div>
 
-<div *ngIf="cardType && screenType < 4" class="f-sa pt-2">
-  <button mat-raised-button disabled="false" (click)="downloadImage()">
+<div *ngIf="cardType" class="f-sa pt-2">
+  <button mat-raised-button (click)="downloadImage()">
     Export as Image
   </button>
 </div>
@@ -189,7 +185,7 @@
           [fontColor]="fontColor"
         ></app-main-stats>
         <app-abilities-notes
-          style="overflow: overlay"
+          style="overflow: auto"
           [dual]="dual"
           *ngIf="!dual"
         ></app-abilities-notes>
@@ -205,14 +201,14 @@
         [ngStyle]="{ width: card.width + 'px', height: card.height + 'px' }"
       >
         <app-abilities-notes
-          style="overflow: overlay"
+          style="overflow: auto"
           [dual]="dual"
         ></app-abilities-notes>
       </mat-card>
     </div>
   </div>
 
-  <!-- OPERATIVE CARD -->
+  <!-- PLOY CARD -->
   <div
     *ngIf="cardType === 'ploy'"
     class="f-sa"
@@ -247,7 +243,6 @@
       >
         <app-equipment-card
           [card]="card"
-          [equipment]="equipment"
           [backgroundColor]="backgroundColor"
           [fontColor]="fontColor"
         ></app-equipment-card>

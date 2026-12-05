@@ -12,11 +12,6 @@ import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { OperativeSelectionComponent } from './components/cards/selection-forms/operative-selection/operative-selection.component';
 import { MaterialModule } from './material/material.module';
 import { WeaponsComponent } from './components/cards/data-cards/operative-card/weapons/weapons.component';
-import {
-  MAT_COLOR_FORMATS,
-  NGX_MAT_COLOR_FORMATS,
-  NgxMatColorPickerModule,
-} from '@angular-material-components/color-picker';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { EquipmentSelectionComponent } from './components/cards/selection-forms/equipment-selection/equipment-selection.component';
 import { TacopsCardComponent } from './components/cards/data-cards/tacops-card/tacops-card.component';
@@ -57,13 +52,9 @@ import { TacopsSelectionComponent } from './components/cards/selection-forms/tac
     MaterialModule,
     FormsModule,
     ReactiveFormsModule,
-    NgxMatColorPickerModule,
-    ColorPickerModule
+    ColorPickerModule,
   ],
-  providers: [
-    { provide: LocationStrategy, useClass: HashLocationStrategy },
-    { provide: MAT_COLOR_FORMATS, useValue: NGX_MAT_COLOR_FORMATS },
-  ],
+  providers: [{ provide: LocationStrategy, useClass: HashLocationStrategy }],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

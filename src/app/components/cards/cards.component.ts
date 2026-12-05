@@ -1,55 +1,61 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
-  EventEmitter,
-  Input,
-  OnDestroy,
   OnInit,
-  Output,
   ViewChild,
+  inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Card, Ploy } from './card';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import html2canvas from 'html2canvas';
-import { allData } from 'src/assets/compendium';
+import { allData } from 'src/app/data/compendium';
 import { CardsService } from 'src/app/services/cards.service';
 import { backgroundImages } from './cards-config';
 import { CssUtilsService } from 'src/app/services/css-utils.service';
 import { ScreenType } from 'src/app/models/screen-type';
+
+/** Removes characters that are invalid in file names. */
+export function toFileName(name: string | undefined, fallback = 'card'): string {
+  const cleaned = (name ?? '').replace(/[\\/:*?"<>|]+/g, '').trim();
+  return (cleaned || fallback) + '.png';
+}
 
 @Component({
   selector: 'app-cards',
   templateUrl: './cards.component.html',
   styleUrls: ['./cards.component.scss'],
 })
-export class CardsComponent implements OnInit, OnDestroy {
-  @ViewChild('operativeCard', { static: false }) operativeCard!: ElementRef;
-  @ViewChild('ployCard', { static: false }) ployCard!: ElementRef;
-  @ViewChild('equipmentCard', { static: false }) equipmentCard!: ElementRef;
-  @ViewChild('tacopsCard', { static: false }) tacopsCard!: ElementRef;
+export class CardsComponent implements OnInit {
+  @ViewChild('operativeCard', { static: false }) operativeCard?: ElementRef;
+  @ViewChild('ployCard', { static: false }) ployCard?: ElementRef;
+  @ViewChild('equipmentCard', { static: false }) equipmentCard?: ElementRef;
+  @ViewChild('tacopsCard', { static: false }) tacopsCard?: ElementRef;
+
+  private destroyRef = inject(DestroyRef);
+
+  readonly ScreenType = ScreenType;
 
   dual = false;
   allData: any = allData;
   cardType!: string;
-  factions!: any;
-  operatives!: any;
+  fireteams: any[] = [];
+  operatives: any[] = [];
 
-  @Output() ployEmitter = new EventEmitter<string>();
   backgroundImages = backgroundImages;
 
   backgroundColor: any = '#c54c21';
   fontColor: any = '#ffffff';
 
   selectionForm!: FormGroup;
-  cssForm!: FormGroup;
 
   card!: Card;
-  ploys!: Ploy[];
-  equipment!: any;
-  tacops!: any;
+  ploys: Ploy[] = [];
+  equipment: any[] = [];
+  tacops: any[] = [];
 
   screenType!: ScreenType;
-  cardStyle: any = {};
 
   constructor(
     private cardsService: CardsService,
@@ -57,80 +63,62 @@ export class CardsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.initCssService();
-    this.initCardsService();
+    this.cssUtilsService.ScreenType$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((data) => (this.screenType = data));
 
-    window.addEventListener('resize', this.updateCardWidth.bind(this));
-    this.updateCardWidth(); // call once to set initial value
+    this.cardsService.card$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => (this.card = data));
 
-    this.selectionForm.get('wFaction')?.valueChanges.subscribe((value) => {
-      this.selectionForm.get('wKillTeam')?.enable();
-    });
+    this.cardsService.weaponForm$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => (this.selectionForm = data));
 
-    this.selectionForm.get('wKillTeam')?.valueChanges.subscribe((value) => {
-      if (value != '') {
-        this.selectionForm.get('wCardType')?.enable();
-        this.selectionForm.get('wFactionBgd')?.enable();
+    // Restore lists when returning to this route with a kill team already selected.
+    this.applyKillTeam(this.selectionForm.get('wKillTeam')?.value);
 
-        this.operatives = value.fireteams[0]?.operatives;
-        this.ploys = value.ploys.strat.concat(value.ploys.tac);
-        this.equipment = value.equipments.filter(
-          (item: any) =>
-            item.eqcategory === 'Equipment' ||
-            item.eqcategory === 'Rare Equipment'
-        );
-        this.tacops = value.tacops;
-      }
-    });
+    this.selectionForm
+      .get('wFaction')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const killTeam = this.selectionForm.get('wKillTeam');
+        killTeam?.enable({ emitEvent: false });
+        killTeam?.setValue('');
+      });
+
+    this.selectionForm
+      .get('wKillTeam')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.selectionForm.get('wOperative')?.setValue('');
+        this.selectionForm.get('wPloy')?.setValue('');
+        this.cardsService.resetCardContent();
+        this.applyKillTeam(value);
+      });
   }
 
-  ngOnDestroy() {
-    window.removeEventListener('resize', this.updateCardWidth.bind(this));
-  }
+  private applyKillTeam(value: any) {
+    if (!value) {
+      this.fireteams = [];
+      this.operatives = [];
+      this.ploys = [];
+      this.equipment = [];
+      this.tacops = [];
+      return;
+    }
 
-  initCssService() {
-    this.cssUtilsService.ScreenType$.subscribe((data) => {
-      if (data) {
-        this.screenType = data;
-      }
-    });
-  }
+    this.selectionForm.get('wCardType')?.enable({ emitEvent: false });
+    this.selectionForm.get('wFactionBgd')?.enable({ emitEvent: false });
 
-  initCardsService() {
-    this.cardsService.card$.subscribe({
-      next: (data) => {
-        console.log(data);
-        this.card = data;
-      },
-    });
-
-    this.cardsService.weaponForm$.subscribe({
-      next: (data) => {
-        this.selectionForm = data;
-      },
-    });
-  }
-
-  updateCardWidth() {
-    // const windowWidth = window.innerWidth;
-    // const calculatedHeight = windowWidth * 2.85;
-
-    // console.log(calculatedHeight );
-
-    // this.cardStyle = {
-    //   'max-width': `${860}px`,
-    // };
-
-    // if (this.card) {
-    //   if (this.screenType !== ScreenType.largeDesktop) {
-    //     if (windowWidth < 860) this.card.width = windowWidth-30;
-    //     this.card.height = calculatedHeight;
-    //   }
-    // }
-  }
-
-  changePloy(event: any) {
-    this.ploys = event as Ploy[];
+    this.fireteams = value.fireteams ?? [];
+    this.operatives = this.fireteams.flatMap((ft: any) => ft.operatives ?? []);
+    this.ploys = [...(value.ploys?.strat ?? []), ...(value.ploys?.tac ?? [])];
+    this.equipment = (value.equipments ?? []).filter(
+      (item: any) =>
+        item.eqcategory === 'Equipment' || item.eqcategory === 'Rare Equipment'
+    );
+    this.tacops = value.tacops ?? [];
   }
 
   changePloySelect(event: any) {
@@ -148,52 +136,28 @@ export class CardsComponent implements OnInit, OnDestroy {
   downloadImage() {
     switch (this.cardType) {
       case 'operative':
-        html2canvas(this.operativeCard.nativeElement, { scale: 2.85 }).then(
-          (canvas) => {
-            const imgData = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.download = this.card.name + '.png';
-            link.href = imgData;
-            link.click();
-          }
-        );
-        break;
+        return this.exportElement(this.operativeCard, this.card.name);
       case 'ploy':
-        html2canvas(this.ployCard.nativeElement, { scale: 2.85 }).then(
-          (canvas) => {
-            const imgData = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.download = this.card.ploy?.ployname + '.png';
-            link.href = imgData;
-            link.click();
-          }
-        );
-        break;
+        return this.exportElement(this.ployCard, this.card.ploy?.ployname);
       case 'equipment':
-        html2canvas(this.equipmentCard.nativeElement, { scale: 2.85 }).then(
-          (canvas) => {
-            const imgData = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.download = this.card.equipment?.eqname + '.png';
-            link.href = imgData;
-            link.click();
-          }
-        );
-        break;
+        return this.exportElement(this.equipmentCard, this.card.equipment?.eqname);
       case 'tacops':
-        html2canvas(this.tacopsCard.nativeElement, { scale: 2.85 }).then(
-          (canvas) => {
-            const imgData = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.download = this.card.tacops?.title + '.png';
-            link.href = imgData;
-            link.click();
-          }
-        );
-        break;
+        return this.exportElement(this.tacopsCard, this.card.tacops?.title);
       default:
         return;
     }
+  }
+
+  private exportElement(element: ElementRef | undefined, name?: string) {
+    if (!element) {
+      return;
+    }
+    html2canvas(element.nativeElement, { scale: 2.85 }).then((canvas) => {
+      const link = document.createElement('a');
+      link.download = toFileName(name);
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
   }
 
   typeSelect(value: any) {

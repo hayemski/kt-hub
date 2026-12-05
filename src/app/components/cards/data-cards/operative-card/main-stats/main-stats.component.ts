@@ -1,4 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Card } from '../../../card';
 import { CardsService } from 'src/app/services/cards.service';
 
@@ -7,18 +8,14 @@ import { CardsService } from 'src/app/services/cards.service';
   templateUrl: './main-stats.component.html',
   styleUrls: ['./main-stats.component.scss'],
 })
-export class MainStatsComponent implements OnInit {
+export class MainStatsComponent {
   card!: Card;
   @Input() backgroundColor!: string;
   @Input() fontColor!: string;
 
-  constructor(private cardsService: CardsService) {}
-
-  ngOnInit() {
-    this.cardsService.card$.subscribe({
-      next: (value) => {
-        this.card = value;
-      },
-    });
+  constructor(cardsService: CardsService) {
+    cardsService.card$
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => (this.card = value));
   }
 }

@@ -39,7 +39,7 @@
   <app-weapons [card]="card" ></app-weapons>
 </div>
 
-<img style="height: 200px;  opacity: 0.1;  position: absolute; top: 50%;  left: 50%; pointer-events: none;
+<img *ngIf="card.svgBckg" alt="" style="height: 200px;  opacity: 0.1;  position: absolute; top: 50%;  left: 50%; pointer-events: none;
 transform: translateX(-50%);" [src]="'/assets/pics/'+card.svgBckg+'.svg'"/>
 
 

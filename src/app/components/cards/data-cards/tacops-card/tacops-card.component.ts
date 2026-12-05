@@ -1,20 +1,14 @@
-import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Input, ViewEncapsulation } from '@angular/core';
 import { Card } from '../../card';
 
 @Component({
   selector: 'app-tacops-card',
   templateUrl: './tacops-card.component.html',
   styleUrls: ['./tacops-card.component.css'],
-  encapsulation: ViewEncapsulation.None, // Add this line
+  encapsulation: ViewEncapsulation.None,
 })
-export class TacopsCardComponent implements OnInit {
+export class TacopsCardComponent {
   @Input() card!: Card;
   @Input() backgroundColor!: string;
   @Input() fontColor!: string;
-
-  constructor() { }
-
-  ngOnInit() {
-  }
-
 }

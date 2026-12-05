@@ -1,24 +1,20 @@
-/* tslint:disable:no-unused-variable */
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { DebugElement } from '@angular/core';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TEST_IMPORTS, testCard } from 'src/app/testing/test-helpers';
 import { MainStatsFormComponent } from './main-stats-form.component';
 
 describe('MainStatsFormComponent', () => {
   let component: MainStatsFormComponent;
   let fixture: ComponentFixture<MainStatsFormComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ MainStatsFormComponent ]
-    })
-    .compileComponents();
-  }));
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: TEST_IMPORTS,
+      declarations: [MainStatsFormComponent],
+    }).compileComponents();
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(MainStatsFormComponent);
     component = fixture.componentInstance;
+    component.card = testCard();
     fixture.detectChanges();
   });
 
