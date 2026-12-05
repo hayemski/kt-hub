@@ -1,3 +1,10 @@
+@use './styles/theme';
+@use './styles/shell';
+@use './styles/generator';
+@use './styles/card';
+@use './styles/campaign';
+
+/* ---- Reset + layout utilities (kept from the original app) ---- */
 html, body, div, span, applet, object, iframe,
 h1, h2, h3, h4, h5, h6, p, blockquote, pre,
 a, abbr, acronym, address, big, cite, code,
@@ -20,7 +27,7 @@ time, mark, audio, video {
   box-sizing: border-box;
 }
 body{
-  background-color: rgb(40, 47, 66);
+  background-color: var(--kt-bg);
 }
 /* HTML5 display-role reset for older browsers */
 article, aside, details, figcaption, figure,
@@ -48,7 +55,7 @@ table {
 
 
 
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body { margin: 0; font-family: var(--kt-sans); color: var(--kt-text); }
 
 .w-100{
   width: 100%;
@@ -465,70 +472,11 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 }
 
 
-.eqtable{
-  margin: 1em 0;
-  font-size: 26px;
-  font-family: 'Oswald';
-  line-height: 24px;
+strong,
+b {
+  font-weight: 700;
 }
-
-th{
-  font-weight: bold;
-  background-color: lightgray;
-}
-tr th:first-child {
-  text-align: start;
-}
-tr th:not(:first-child),tr td:not(:first-child)  {
-  text-align: center;
-}
-
-.noprint{
-  display: none;
-}
-
-.space ul{
-  padding-top: 1em;
-}
-
-.space li{
-  padding-bottom: 1em;
-}
-
-li{
-  list-style-type: none;
-  position: relative; /* Makes the li a positioning context for its children */
-  text-indent: 1em;
-}
-
-ul li:before {
-  color: rgb(0, 0, 0);
-  position: absolute;
-  content: "▪";
-  left: -20px;  /* this is to move the icon left */
-  padding-right: 10px;
-}
-
-em{
-  display: block;
-  text-align: center;
-  padding-bottom: 1em;
-  font-weight: bold;
-}
-
-strong{font-weight: bold!important;}
-
-/* You can add global styles to this file, and also import other style files */
-@font-face {
-  font-family: 'Anton';
-  src: url('./assets/fonts/Anton-Regular.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Oswald';
-  src: url('./assets/fonts/Oswald-Light.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
+em,
+i {
+  font-style: italic;
 }

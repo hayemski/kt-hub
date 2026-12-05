@@ -8,6 +8,14 @@ import { Card } from '../../card';
 })
 export class PloyCardComponent {
   @Input() card!: Card;
-  @Input() backgroundColor!: string;
-  @Input() fontColor!: string;
+  @Input() backgroundColor = '#c54c21';
+  @Input() fontColor = '#ffffff';
+  @Input() teamName = '';
+
+  get typeLabel(): string {
+    if (!this.card.ploy) {
+      return 'Ploy';
+    }
+    return this.card.ploy.ploytype === 'T' ? 'Tactical ploy' : 'Strategic ploy';
+  }
 }

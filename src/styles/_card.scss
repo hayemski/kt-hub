@@ -1,0 +1,462 @@
+/* =========================================================
+   Printable cards (exported with html2canvas).
+   Keep to solid fills, borders, plain opacity and simple
+   transforms: no filters, blend modes, clip-path or backdrop-filter.
+   Designed at 630 × 880 px; rules text never below 22px.
+   ========================================================= */
+.kt-card-set {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+}
+
+// Body text scales by --kt-fit (set by the operative auto-fit; 1 everywhere else).
+@function fit($size) {
+  @return calc(#{$size} * var(--kt-fit, 1));
+}
+
+.kt-card {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--kt-paper);
+  color: var(--kt-ink);
+  font-family: var(--kt-sans);
+  line-height: normal;
+  text-align: left;
+
+  app-main-stats,
+  app-ploy-card,
+  app-equipment-card,
+  app-tacops-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  app-ploy-card,
+  app-equipment-card,
+  app-tacops-card {
+    flex: 1;
+  }
+  app-abilities-notes {
+    display: block;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.kt-card__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 20px 28px 18px;
+}
+
+.kt-card__head-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kt-card__eyebrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 14px var(--kt-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.kt-card__title {
+  margin: 0;
+  font: 400 50px/1.05 var(--kt-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.kt-card__cost {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  b {
+    font: 400 44px/1 var(--kt-display);
+  }
+  span {
+    font: 500 14px var(--kt-cond);
+    letter-spacing: 0.2em;
+  }
+}
+
+.kt-card__band {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 28px;
+  background: var(--kt-band);
+  color: #fff;
+  font: 500 18px var(--kt-cond);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.kt-card__band-meta {
+  font: 500 13px var(--kt-mono);
+  letter-spacing: 0.14em;
+  color: #c2c6cb;
+  text-align: right;
+}
+
+.kt-card__rule {
+  position: relative;
+  z-index: 1;
+  height: 8px;
+  background: var(--kt-band);
+}
+
+.kt-card__body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: fit(16px);
+  padding: fit(22px) 28px 52px;
+}
+
+.kt-card__body--tight {
+  padding-top: fit(20px);
+  padding-bottom: 0;
+  flex: none;
+}
+
+.kt-card__watermark {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 60%;
+  max-width: 400px;
+  max-height: 46%;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kt-card__foot {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 16px;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 12px var(--kt-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6a655a;
+  background: var(--kt-paper);
+}
+
+/* ---- Stat band ---- */
+.kt-stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: var(--kt-band);
+  color: #fff;
+}
+
+.kt-stat {
+  padding: 12px 0 14px;
+  text-align: center;
+  border-right: 1px solid var(--kt-line-strong);
+
+  &:last-child {
+    border-right: 0;
+    background: var(--kt-band-2);
+  }
+}
+
+.kt-stat__label {
+  font: 500 16px var(--kt-cond);
+  letter-spacing: 0.14em;
+  color: #c2c6cb;
+}
+
+.kt-stat__value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 400 44px/1.1 var(--kt-display);
+}
+
+.kt-stat__circle {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+}
+
+/* ---- Weapons ---- */
+.kt-weapons {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 0 0 6px;
+    border-bottom: 2px solid var(--kt-band);
+    font: 500 16px var(--kt-cond);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--kt-label);
+    text-align: center;
+    background: none;
+  }
+  th.kt-weapons__name-col {
+    text-align: left;
+  }
+  td {
+    padding: fit(10px) 0;
+    border-bottom: 1px solid var(--kt-rule);
+    vertical-align: middle;
+  }
+  .kt-weapons__icon {
+    width: 34px;
+    vertical-align: top;
+
+    img {
+      display: block;
+      height: 22px;
+      margin-top: 4px;
+    }
+  }
+  .kt-weapons__stat {
+    width: 66px;
+    text-align: center;
+    font: 500 #{fit(26px)} var(--kt-cond);
+  }
+  .kt-weapons__stat--bs {
+    width: 84px;
+  }
+  .kt-weapons__group td {
+    padding-bottom: fit(2px);
+    border-bottom: 0;
+  }
+  .kt-weapons__profile td {
+    padding: fit(4px) 0 fit(8px);
+    border-bottom: 0;
+  }
+  .kt-weapons__profile--last td {
+    border-bottom: 1px solid var(--kt-rule);
+    padding-bottom: fit(10px);
+  }
+  .kt-weapons__profile .kt-weapons__name {
+    padding-left: 18px;
+    border-left: 2px solid var(--kt-rule);
+    font-size: fit(22px);
+  }
+}
+
+.kt-weapons__name {
+  font: 500 #{fit(24px)}/1.15 var(--kt-cond);
+}
+
+.kt-weapons__sr {
+  display: block;
+  font: italic 400 #{fit(19px)}/1.3 var(--kt-sans);
+  color: var(--kt-ink-2);
+}
+
+.kt-weapons__count {
+  margin-left: 8px;
+  font: 500 14px var(--kt-mono);
+  letter-spacing: 0.1em;
+  color: #6a655a;
+}
+
+/* ---- Abilities & rules text ---- */
+.kt-section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 500 16px var(--kt-cond);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--kt-label);
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--kt-band);
+  }
+}
+
+.kt-rule-text {
+  margin: 0;
+  font-size: fit(22px);
+  line-height: 1.36;
+
+  b {
+    font-weight: 700;
+  }
+}
+
+.kt-ap {
+  font-weight: 600;
+  color: var(--kt-cost);
+}
+
+.kt-rich {
+  font-size: fit(22px);
+  line-height: 1.36;
+
+  &.kt-rich--lg {
+    font-size: 24px;
+    line-height: 1.42;
+  }
+  p {
+    margin: 0 0 0.5em;
+  }
+  b,
+  strong {
+    font-weight: 700;
+  }
+  i {
+    font-style: italic;
+  }
+  em {
+    font-style: normal;
+    display: block;
+    font-weight: 700;
+    padding-bottom: 0.4em;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    margin: 0.4em 0 0.2em;
+    font: 600 20px var(--kt-cond);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  ul,
+  ol {
+    margin: 0.3em 0;
+    padding: 0;
+  }
+  li {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 6px;
+    list-style: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 0.55em;
+      width: 8px;
+      height: 8px;
+      background: var(--kt-ink);
+    }
+  }
+  table {
+    width: 100%;
+    margin: 0.5em 0;
+    border-collapse: collapse;
+    font: 500 22px var(--kt-cond);
+  }
+  th {
+    padding: 6px 8px;
+    background: var(--kt-band);
+    color: #fff;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--kt-rule);
+  }
+  th:not(:first-child),
+  td:not(:first-child) {
+    text-align: center;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--kt-rule);
+    margin: 0.6em 0;
+  }
+}
+
+/* Tac Op rules: bold runs act as sub-headings */
+.kt-rich--tacops strong {
+  display: block;
+  margin: 10px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--kt-band);
+  font: 600 20px var(--kt-cond);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Inline range symbols from the symReplace pipe */
+.kt-sym {
+  display: inline-block;
+  height: 0.9em;
+  width: auto;
+  vertical-align: -0.1em;
+}
+
+/* Column headers keep the small label size even on stat columns */
+.kt-weapons th.kt-weapons__stat {
+  font: 500 16px var(--kt-cond);
+  letter-spacing: 0.14em;
+}
+
+/* The weapon-type icons are light glyphs: give them a dark chip so they read on paper */
+.kt-weapons .kt-weapons__icon img {
+  box-sizing: content-box;
+  height: 18px;
+  padding: 3px;
+  background: var(--kt-band);
+  border-radius: var(--kt-radius);
+}
+
+/* Dual layout, card 1: the weapons are the last content, so keep them clear of the footer
+   (this also lets the overflow check see weapons that run under it) */
+.kt-card > app-main-stats:nth-last-child(2) .kt-card__body--tight {
+  padding-bottom: 52px;
+}

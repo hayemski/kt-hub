@@ -1,17 +1,36 @@
-<div class="">
-  <div class="f-sa">
+<div class="kt-filters" role="group" aria-label="Filter by archetype">
+  <button
+    type="button"
+    class="kt-filter"
+    [attr.aria-pressed]="archetypeFilter === ''"
+    (click)="archetypeFilter = ''"
+  >
+    All
+  </button>
+  <button
+    *ngFor="let a of archetypes"
+    type="button"
+    class="kt-filter"
+    [attr.aria-pressed]="archetypeFilter === a.key"
+    (click)="archetypeFilter = a.key"
+  >
+    {{ a.label }}
+  </button>
+</div>
 
-    <mat-form-field class="" [formGroup]="weaponForm" style="width: 300px;">
-      <mat-label>Tac ops</mat-label>
-      <mat-select formControlName="wTacops">
-        <mat-option
-          *ngFor="let tacops of tacops"
-          [value]="tacops"
-        >
-         [{{tacops.archetype}}] {{ tacops.title }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
-
+<div class="kt-picker" role="group" aria-label="Tac Ops">
+  <button
+    *ngFor="let op of visibleTacops"
+    type="button"
+    class="kt-option"
+    [attr.aria-pressed]="op === weaponForm.value.wTacops"
+    (click)="select(op)"
+  >
+    <span class="kt-option__radio" aria-hidden="true"></span>
+    <span class="kt-option__text">{{ op.title }}</span>
+    <span class="kt-tag" *ngIf="op.archetype" [style.background]="colorFor(op)" [title]="labelFor(op)">{{
+      labelFor(op)
+    }}</span>
+  </button>
+  <p class="kt-empty-list" *ngIf="!visibleTacops.length">No Tac Ops for this archetype.</p>
 </div>

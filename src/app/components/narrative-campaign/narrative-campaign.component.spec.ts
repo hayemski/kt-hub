@@ -12,6 +12,7 @@ describe('NarrativeCampaignComponent', () => {
       declarations: [NarrativeCampaignComponent],
     }).compileComponents();
 
+    localStorage.clear();
     fixture = TestBed.createComponent(NarrativeCampaignComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -31,5 +32,44 @@ describe('NarrativeCampaignComponent', () => {
     input.value = 'Alice';
     input.dispatchEvent(new Event('input'));
     expect(component.playerName).toBe('Alice');
+  });
+});
+
+describe('NarrativeCampaignComponent storage', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [FormsModule],
+      declarations: [NarrativeCampaignComponent],
+    }).compileComponents();
+  });
+
+  it('should restore a saved sheet', () => {
+    const first = TestBed.createComponent(NarrativeCampaignComponent).componentInstance;
+    first.ngOnInit();
+    first.killTeamName = 'The Ninth Door';
+    first.operatives[2].name = 'Ostrin';
+    first.step('reqPoints', 3);
+
+    const second = TestBed.createComponent(NarrativeCampaignComponent).componentInstance;
+    second.ngOnInit();
+
+    expect(second.killTeamName).toBe('The Ninth Door');
+    expect(second.operatives[2].name).toBe('Ostrin');
+    expect(second.operatives.length).toBe(21);
+    expect(second.reqPoints).toBe(3);
+  });
+
+  it('should not let resources go below zero', () => {
+    const c = TestBed.createComponent(NarrativeCampaignComponent).componentInstance;
+    c.step('assetCap', -1);
+    expect(c.assetCap).toBe(0);
+  });
+
+  it('should keep one blank operative row visible on phones', () => {
+    const c = TestBed.createComponent(NarrativeCampaignComponent).componentInstance;
+    c.operatives[0].name = 'Varrow';
+    expect(c.firstBlankIndex).toBe(1);
+    expect(c.filledOperatives).toBe(1);
   });
 });

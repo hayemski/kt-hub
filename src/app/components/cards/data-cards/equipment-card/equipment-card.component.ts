@@ -8,6 +8,7 @@ import { Card } from '../../card';
 })
 export class EquipmentCardComponent {
   @Input() card!: Card;
-  @Input() backgroundColor!: string;
-  @Input() fontColor!: string;
+  @Input() backgroundColor = '#c54c21';
+  @Input() fontColor = '#ffffff';
+  @Input() teamName = '';
 }

@@ -1,29 +1,60 @@
-<div class="f-sa wrap">
-  <div class="f-sa wrap">
-    <mat-form-field class="" [formGroup]="weaponForm">
-      <mat-label>Operative</mat-label>
-      <mat-select formControlName="wOperative">
-        <mat-optgroup
-          *ngFor="let fireteam of fireteams"
-          [label]="fireteam.fireteamname"
-        >
-          <mat-option
-            *ngFor="let operative of fireteam.operatives"
-            [value]="operative"
-          >
-            {{ operative.opname }}
-          </mat-option>
-        </mat-optgroup>
-      </mat-select>
-    </mat-form-field>
-  </div>
-  <div>
-    <mat-form-field class="">
-      <mat-label>Ability</mat-label>
-      <mat-select (selectionChange)="changeAbility($event)" [value]="abilitiesFull">
-        <mat-option value="full"> Full abilities </mat-option>
-        <mat-option value="nameOnly"> Name only </mat-option>
-      </mat-select>
-    </mat-form-field>
+<div class="kt-field-wrap">
+  <label class="kt-sr-only" for="op-filter">Filter operatives</label>
+  <input
+    id="op-filter"
+    class="kt-search"
+    type="search"
+    placeholder="Filter operatives…"
+    autocomplete="off"
+    [(ngModel)]="filter"
+  />
+</div>
+
+<div class="kt-picker" role="group" aria-label="Operatives by fireteam">
+  <mat-accordion [multi]="true" displayMode="flat">
+    <mat-expansion-panel
+      *ngFor="let ft of visibleFireteams; trackBy: trackByName"
+      [expanded]="filter ? true : isOpen(ft)"
+      (opened)="setOpen(ft, true)"
+      (closed)="setOpen(ft, false)"
+    >
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          {{ ft.fireteamname }} <span class="kt-count">{{ ft.ops.length }}</span>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      <button
+        *ngFor="let op of ft.ops"
+        type="button"
+        class="kt-option"
+        [attr.aria-pressed]="op === selected"
+        (click)="select(op)"
+      >
+        <span class="kt-option__radio" aria-hidden="true"></span>
+        <span class="kt-option__text">{{ op.opname }}</span>
+        <span class="kt-option__meta" *ngIf="isLeader(op)">LEADER</span>
+      </button>
+    </mat-expansion-panel>
+  </mat-accordion>
+  <p class="kt-empty-list" *ngIf="!visibleFireteams.length">No operatives match “{{ filter }}”.</p>
+</div>
+
+<div class="kt-row-field">
+  <span class="kt-row-field__label" id="abilities-label">Abilities</span>
+  <div class="kt-seg" role="group" aria-labelledby="abilities-label">
+    <button
+      type="button"
+      [attr.aria-pressed]="abilitiesFull === 'full'"
+      (click)="changeAbility({ value: 'full' })"
+    >
+      Full text
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="abilitiesFull === 'nameOnly'"
+      (click)="changeAbility({ value: 'nameOnly' })"
+    >
+      Names only
+    </button>
   </div>
 </div>

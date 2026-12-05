@@ -1,48 +1,52 @@
-<div class="text-center o-name">
-  <h1 class="p-2" [style.background]="backgroundColor" [style.color]="fontColor">{{ card.name === "" ? "Operative Name" : card.name }}</h1>
-</div>
-<div #stats style="font-size: 2.2em; width: 100%;" class="f-s-b">
-  <span class="text-center w-100 o-stats">
-    <div>M</div>
-    <div>{{ card.movement }}</div>
-  </span>
-  <span class="text-center w-100 o-stats">
-    <div>APL</div>
-    <div>{{ card.APL }}</div>
-  </span>
-  <span class="text-center w-100 o-stats">
-    <div>GA</div>
-    <div>
-      {{ card.GA }}
+<header class="kt-card__head" [style.background]="backgroundColor" [style.color]="fontColor">
+  <div class="kt-card__head-main">
+    <div class="kt-card__eyebrow">
+      <span>{{ teamName }}</span><span>{{ pageLabel }}</span>
     </div>
-  </span>
-  <span class="text-center w-100 o-stats">
-    <div>DF</div>
-    <div>
-      {{ card.DF }}
+    <h1 class="kt-card__title">{{ card.name || 'Operative Name' }}</h1>
+  </div>
+</header>
+
+<div class="kt-stats">
+  <div class="kt-stat">
+    <div class="kt-stat__label">M</div>
+    <div class="kt-stat__value">
+      {{ card.movement || '–' }}<span
+        *ngIf="card.movement && card.movement !== '-'"
+        class="kt-stat__circle"
+        aria-label="circle"
+      ></span>
     </div>
-  </span>
-  <span class="text-center w-100 o-stats">
-    <div>SV</div>
-    <div>{{ card.save }}</div>
-  </span>
-  <span class="text-center w-100 o-stats">
-    <div>W</div>
-    <div>
-      {{ card.wounds }}
-    </div>
-  </span>
+  </div>
+  <div class="kt-stat">
+    <div class="kt-stat__label">APL</div>
+    <div class="kt-stat__value">{{ card.APL || '–' }}</div>
+  </div>
+  <div class="kt-stat">
+    <div class="kt-stat__label">GA</div>
+    <div class="kt-stat__value">{{ card.GA || '–' }}</div>
+  </div>
+  <div class="kt-stat">
+    <div class="kt-stat__label">DF</div>
+    <div class="kt-stat__value">{{ card.DF || '–' }}</div>
+  </div>
+  <div class="kt-stat">
+    <div class="kt-stat__label">SV</div>
+    <div class="kt-stat__value">{{ card.save || '–' }}</div>
+  </div>
+  <div class="kt-stat">
+    <div class="kt-stat__label">W</div>
+    <div class="kt-stat__value">{{ card.wounds || '–' }}</div>
+  </div>
 </div>
 
-<!-- WEAPONS -->
-<div class="pt-2">
-  <app-weapons [card]="card" ></app-weapons>
+<div class="kt-card__body kt-card__body--tight">
+  <app-weapons [card]="card"></app-weapons>
 </div>
 
-<img *ngIf="card.svgBckg" alt="" style="height: 200px;  opacity: 0.1;  position: absolute; top: 50%;  left: 50%; pointer-events: none;
-transform: translateX(-50%);" [src]="'/assets/pics/'+card.svgBckg+'.svg'"/>
-
-
-
-
-
+<img
+  *ngIf="card.svgBckg"
+  class="kt-card__watermark"
+  alt=""
+  [src]="'/assets/pics/' + card.svgBckg + '.svg'"
+/>

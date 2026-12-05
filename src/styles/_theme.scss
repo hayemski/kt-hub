@@ -1,0 +1,264 @@
+@use '@angular/material' as mat;
+
+/* =========================================================
+   Design tokens — "Field Manual" theme
+   ========================================================= */
+:root {
+  /* Chrome (dark UI) */
+  --kt-bg: #0d0e10;
+  --kt-chrome: #131518;
+  --kt-surface: #16181b;
+  --kt-surface-2: #1c1f23;
+  --kt-raised: #20242a;
+  --kt-inset: #0f1113;
+  --kt-line: #2b3038;
+  --kt-line-strong: #3b414b;
+  --kt-text: #ece9e2;
+  --kt-text-2: #c9cdd2;
+  --kt-muted: #a3a8af;
+  --kt-disabled: #737980;
+
+  /* Accent */
+  --kt-accent: #c54c21;
+  --kt-accent-hover: #d85e30;
+  --kt-accent-text: #ee7a45;
+  --kt-accent-tint: #2a1a12;
+  --kt-danger: #e0533d;
+  --kt-danger-text: #f08a78;
+
+  /* Card (print) */
+  --kt-paper: #f3efe6;
+  --kt-paper-alt: #eee9dd;
+  --kt-paper-field: #f8f5ee;
+  --kt-rule: #cfc7b5;
+  --kt-rule-strong: #8c8475;
+  --kt-ink: #1a1a1a;
+  --kt-ink-2: #4a4740;
+  --kt-label: #5a564c;
+  --kt-band: #1e2023;
+  --kt-band-2: #2a2e33;
+  --kt-cost: #8a3414;
+
+  /* Type */
+  --kt-display: 'Anton', 'Oswald', sans-serif;
+  --kt-cond: 'Oswald', 'Arial Narrow', sans-serif;
+  --kt-sans: 'IBM Plex Sans', 'Segoe UI', Roboto, sans-serif;
+  --kt-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --kt-radius: 2px;
+}
+
+/* =========================================================
+   Angular Material dark theme
+   ========================================================= */
+$kt-orange: (
+  50: #fbe9e3,
+  100: #f5c9b9,
+  200: #eea58b,
+  300: #e7815d,
+  400: #e1663a,
+  500: #c54c21,
+  600: #b5451e,
+  700: #a03c1a,
+  800: #8a3414,
+  900: #66240c,
+  A100: #ffd0bf,
+  A200: #ffa98a,
+  A400: #ff7d4f,
+  A700: #ff6835,
+  contrast: (
+    50: rgba(0, 0, 0, 0.87),
+    100: rgba(0, 0, 0, 0.87),
+    200: rgba(0, 0, 0, 0.87),
+    300: rgba(0, 0, 0, 0.87),
+    400: rgba(0, 0, 0, 0.87),
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+    A100: rgba(0, 0, 0, 0.87),
+    A200: rgba(0, 0, 0, 0.87),
+    A400: rgba(0, 0, 0, 0.87),
+    A700: white,
+  ),
+);
+
+$kt-primary: mat.define-palette($kt-orange, 500, 300, 700);
+$kt-warn: mat.define-palette(mat.$red-palette, 400);
+$kt-typography: mat.define-typography-config(
+  $font-family: 'IBM Plex Sans, Segoe UI, Roboto, sans-serif',
+);
+$kt-theme: mat.define-dark-theme(
+  (
+    color: (
+      primary: $kt-primary,
+      accent: $kt-primary,
+      warn: $kt-warn,
+    ),
+    typography: $kt-typography,
+    density: 0,
+  )
+);
+
+@include mat.core();
+@include mat.all-component-themes($kt-theme);
+@include mat.form-field-density(-2);
+@include mat.select-density(-2);
+
+/* ---- Material overrides: gunmetal surfaces, hairlines, square corners ---- */
+.mat-mdc-form-field.kt-field {
+  width: 100%;
+
+  .mdc-text-field--outlined {
+    background: var(--kt-raised);
+    border-radius: var(--kt-radius);
+  }
+  .mdc-text-field--outlined:not(.mdc-text-field--disabled):not(.mdc-text-field--focused) .mdc-notched-outline > * {
+    border-color: var(--kt-line-strong);
+  }
+  .mdc-notched-outline__leading {
+    border-radius: var(--kt-radius) 0 0 var(--kt-radius) !important;
+  }
+  .mdc-notched-outline__trailing {
+    border-radius: 0 var(--kt-radius) var(--kt-radius) 0 !important;
+  }
+  .mdc-text-field--disabled {
+    background: var(--kt-chrome);
+    .mdc-notched-outline > * {
+      border-color: var(--kt-line) !important;
+    }
+  }
+  .mat-mdc-select-value,
+  .mat-mdc-input-element {
+    font: 500 16px var(--kt-sans);
+    color: var(--kt-text);
+  }
+  .mat-mdc-select-placeholder {
+    color: var(--kt-muted);
+  }
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+  &.kt-field--next .mdc-text-field--outlined:not(.mdc-text-field--focused) .mdc-notched-outline > * {
+    border-color: var(--kt-accent);
+  }
+}
+
+.mat-mdc-select-panel.kt-panel,
+.kt-panel .mat-mdc-select-panel {
+  background: var(--kt-surface-2) !important;
+  border: 1px solid var(--kt-line-strong);
+  border-radius: var(--kt-radius) !important;
+
+  .mat-mdc-optgroup-label {
+    min-height: 32px;
+    font: 500 11px var(--kt-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--kt-muted);
+    border-top: 1px solid var(--kt-line);
+  }
+  .mat-mdc-option {
+    font: 400 15px var(--kt-sans);
+    color: var(--kt-text-2);
+    min-height: 44px;
+  }
+  .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) .mdc-list-item__primary-text {
+    color: var(--kt-accent-text);
+  }
+}
+
+.kt-opt-meta {
+  margin-left: 8px;
+  font: 500 12px var(--kt-mono);
+  color: var(--kt-muted);
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: var(--kt-raised);
+  --mdc-snackbar-supporting-text-color: var(--kt-text);
+}
+
+/* ---- Buttons ---- */
+.kt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--kt-radius);
+  border: 1px solid var(--kt-line-strong);
+  background: transparent;
+  color: var(--kt-text);
+  font: 500 14px var(--kt-cond);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.12s, border-color 0.12s;
+
+  &:hover:not(:disabled) {
+    background: var(--kt-raised);
+    border-color: #5a616b;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--kt-disabled);
+    border-style: dashed;
+  }
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.kt-btn--primary {
+  background: var(--kt-accent);
+  border-color: var(--kt-accent);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--kt-accent-hover);
+    border-color: var(--kt-accent-hover);
+  }
+  &:disabled {
+    background: var(--kt-raised);
+    border-color: var(--kt-line-strong);
+  }
+}
+
+.kt-btn--lg {
+  min-height: 52px;
+  font-size: 17px;
+}
+
+.kt-btn--block {
+  width: 100%;
+}
+
+.kt-btn--icon {
+  width: 44px;
+  padding: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--kt-accent-text);
+  outline-offset: 2px;
+}
+
+/* Visually hidden, still read by screen readers */
+.kt-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,43 +1,41 @@
-<div
-class="operativeAction"
-  style=" display: flex; flex-direction: column; height: 100%; text-align: justify; text-justify: inter-word; margin-top: 0.5em;"
->
-  <div #row3 class="fill" style="flex: 1">
-    <span *ngIf="card.abilitiesFull === 'nameOnly'" style="padding-top: 0.2em;">
-      <span style="font-weight: bold; ">
-        Abilities:
-      </span>
-    </span>
-    <ng-container *ngFor="let item of card.abilities; let i = index">
-      <div *ngIf="card.abilitiesFull === 'full'" style="padding-top: 0.2em;">
-        <span style="font-weight: bold; ">
-          {{ item.title }}
-        </span>
-          <span  [innerHTML]="' - '+item.description  | symReplace">
-          </span>
-      </div>
-      <span *ngIf="card.abilitiesFull === 'nameOnly'" style="padding-top: 0.2em;">
-        <span>
-          {{ item.title }}
-          <ng-container *ngIf="card.abilities && i < card.abilities.length - 1">,</ng-container>
-        </span>
-      </span>
-    </ng-container>
-    <ng-container *ngFor="let item of card.uniqueActions">
-      <div style="padding-top: 0.2em;">
-        <span  style="font-weight: bold;">
-          {{ item.title }}
-          <span *ngIf="item.AP">
-            ({{item.AP}} AP)
-          </span>
-          -
-        </span>
-        <span [innerHTML]="item.description  | symReplace">
-        </span>
-      </div>
-    </ng-container>
-  </div>
-  <img *ngIf="dual && card.svgBckg" style="height: 200px;  opacity: 0.1;  position: absolute;  width: 100%;  top: 50%; pointer-events: none; left: 50%;
-  transform: translateX(-50%);" [src]="'/assets/pics/'+card.svgBckg+'.svg'"/>
+<!-- Dual layout: the second card gets its own header -->
+<ng-container *ngIf="dual">
+  <header class="kt-card__head" [style.background]="backgroundColor" [style.color]="fontColor">
+    <div class="kt-card__head-main">
+      <div class="kt-card__eyebrow"><span>Abilities &amp; actions</span><span>2 / 2</span></div>
+      <h1 class="kt-card__title">{{ card.name || 'Operative Name' }}</h1>
+    </div>
+  </header>
+  <div class="kt-card__rule"></div>
+</ng-container>
 
+<div class="kt-card__body">
+  <ng-container *ngIf="card.abilities?.length">
+    <h2 class="kt-section-label">Abilities</h2>
+
+    <ng-container *ngIf="card.abilitiesFull === 'full'; else namesOnly">
+      <p *ngFor="let item of card.abilities" class="kt-rule-text kt-rich">
+        <b>{{ item.title }}.</b> <span [innerHTML]="item.description | symReplace"></span>
+      </p>
+    </ng-container>
+    <ng-template #namesOnly>
+      <p class="kt-rule-text">{{ abilityNames }}</p>
+    </ng-template>
+  </ng-container>
+
+  <ng-container *ngIf="card.uniqueActions?.length">
+    <h2 class="kt-section-label">Unique actions</h2>
+    <p *ngFor="let item of card.uniqueActions" class="kt-rule-text kt-rich">
+      <b>{{ item.title | uppercase }}</b>
+      <span *ngIf="item.AP" class="kt-ap"> ({{ item.AP }} AP)</span>
+      {{ ' ' }}<span [innerHTML]="item.description | symReplace"></span>
+    </p>
+  </ng-container>
 </div>
+
+<img
+  *ngIf="dual && card.svgBckg"
+  class="kt-card__watermark"
+  alt=""
+  [src]="'/assets/pics/' + card.svgBckg + '.svg'"
+/>

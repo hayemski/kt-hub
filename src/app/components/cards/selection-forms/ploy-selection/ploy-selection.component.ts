@@ -29,6 +29,19 @@ export class PloySelectionComponent implements OnInit, OnChanges {
     wPloy: new FormControl<Ploy | null>(null),
   });
 
+  get strategic(): Ploy[] {
+    return (this.ploys ?? []).filter((p) => p?.ploytype === 'S');
+  }
+
+  get tactical(): Ploy[] {
+    return (this.ploys ?? []).filter((p) => p?.ploytype === 'T');
+  }
+
+  /** Ploys without a known type, so nothing is ever hidden. */
+  get other(): Ploy[] {
+    return (this.ploys ?? []).filter((p) => p?.ploytype !== 'S' && p?.ploytype !== 'T');
+  }
+
   ngOnInit() {
     if (this.card?.ploy && this.ploys?.includes(this.card.ploy)) {
       this.weaponForm.get('wPloy')?.setValue(this.card.ploy, { emitEvent: false });

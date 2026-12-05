@@ -1,18 +1,3 @@
-.main-div{
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  // align-items: center;
+:host {
+  display: block;
 }
-
-.wrapper{
-  display: flex;
-  // max-width: 1000px;
-  justify-content: center;
-}
-
-span > a{
-  color: inherit;
-  text-decoration: none;
-}
-
