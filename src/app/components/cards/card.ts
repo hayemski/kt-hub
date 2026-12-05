@@ -1,5 +1,3 @@
-import { WeaponType } from './forms/weapon-form/weapon-form';
-
 export interface Card {
   name: string,
   movement : string,
@@ -41,10 +39,6 @@ export interface UniqueActions {
   title: string;
   description: string;
   AP: number;
-}
-
-export interface Weapon {
-  weaponType: WeaponType;
 }
 
 interface Abilities {

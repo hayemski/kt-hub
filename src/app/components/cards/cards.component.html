@@ -1,276 +1,481 @@
-<div [ngStyle]="cardStyle" class="options-card p-4">
-  <mat-card class="mat-card-card" style="padding: 1em">
-    <div class="p-2">
-      <!-- COLOR OPTIONS -->
-      <div class="f-sa wrap">
-        <div class="p-2">
-          <div>
-            <mat-label style="padding-right: 1em" class="mat-form-field-label"
-              >Background Color</mat-label
+<div class="kt-gen">
+  <!-- ================= CONTROLS ================= -->
+  <aside class="kt-gen__side" aria-label="Card controls">
+    <div class="kt-gen__intro">
+      <h1>Build a card</h1>
+      <span class="kt-label">{{ stepsDone }} / 4 set</span>
+    </div>
+    <div class="kt-progress" [attr.aria-label]="stepsDone + ' of 4 steps done'">
+      <span *ngFor="let i of [0, 1, 2, 3]" [class.is-done]="i < stepsDone"></span>
+    </div>
+
+    <!-- 01 + 02 · Faction / kill team -->
+    <section class="kt-step" [class.kt-step--active]="!faction || !killTeam" [formGroup]="selectionForm">
+      <div class="kt-step__grid2">
+        <div class="kt-field-wrap">
+          <label class="kt-label kt-step__title" id="lbl-faction">01 · Faction</label>
+          <mat-form-field appearance="outline" class="kt-field" [class.kt-field--next]="!faction">
+            <mat-select
+              formControlName="wFaction"
+              placeholder="Choose a faction…"
+              aria-labelledby="lbl-faction"
+              panelClass="kt-panel"
             >
-          </div>
-          <input
-            class="matInput"
-            [(colorPicker)]="backgroundColor"
-            [style.background]="backgroundColor"
-          />
+              <mat-option *ngFor="let f of allData" [value]="f">{{ f.factionname }}</mat-option>
+            </mat-select>
+          </mat-form-field>
         </div>
-        <div class="p-2">
-          <div>
-            <mat-label style="padding-right: 1em" class="mat-form-field-label"
-              >Text Color</mat-label
+        <div class="kt-field-wrap">
+          <label class="kt-label" id="lbl-team">02 · Kill team</label>
+          <mat-form-field
+            appearance="outline"
+            class="kt-field"
+            [class.kt-field--next]="faction && !killTeam"
+          >
+            <mat-select
+              formControlName="wKillTeam"
+              [placeholder]="faction ? 'Choose a kill team…' : 'Locked'"
+              aria-labelledby="lbl-team"
+              panelClass="kt-panel"
             >
-          </div>
-          <input
-            class="matInput"
-            [(colorPicker)]="fontColor"
-            [style.background]="fontColor"
-          />
+              <mat-option *ngFor="let kt of faction?.killteams" [value]="kt">{{
+                kt.killteamname
+              }}</mat-option>
+            </mat-select>
+          </mat-form-field>
         </div>
       </div>
-    </div>
-    <!-- ADVANCED OPTIONS -->
-    <div *ngIf="this.screenType === 3" class="p-2 advanced-options">
-      <mat-accordion>
-        <mat-expansion-panel hideToggle>
-          <mat-expansion-panel-header>
-            <mat-panel-title> Advanced options </mat-panel-title>
-          </mat-expansion-panel-header>
-          <div class="p-2 f-sa">
-            <mat-form-field class="p-1">
-              <mat-label>Width</mat-label>
-              <input
-                matInput
-                type="number"
-                placeholder="Width"
-                [(ngModel)]="card.width"
-              />
-            </mat-form-field>
-            <mat-form-field class="p-1">
-              <mat-label>Height</mat-label>
-              <input
-                matInput
-                type="number"
-                min="100"
-                placeholder="Height"
-                [(ngModel)]="card.height"
-              />
-            </mat-form-field>
-            <mat-form-field class="p-1">
-              <mat-label>Card type</mat-label>
-              <mat-select placeholder="Card type" [(ngModel)]="dual">
-                <mat-option [value]="false"> Single </mat-option>
-                <mat-option [value]="true"> Dual </mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-        </mat-expansion-panel>
-      </mat-accordion>
-    </div>
+      <p class="kt-step__hint" *ngIf="!faction">
+        <mat-icon class="kt-step__lock" aria-hidden="true">info</mat-icon>
+        Start with a faction, then pick one of its kill teams.
+      </p>
+    </section>
 
-    <!-- BASIC OPTIONS -->
-    <div class="f-sa wrap p-2" style="gap: 10px">
-      <mat-form-field class="" [formGroup]="selectionForm">
-        <mat-label>Faction</mat-label>
-        <mat-select formControlName="wFaction">
-          <mat-option *ngFor="let operative of allData" [value]="operative">
-            {{ operative.factionname }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field class="" [formGroup]="selectionForm">
-        <mat-label>Kill team</mat-label>
-        <mat-select formControlName="wKillTeam">
-          <mat-option
-            *ngFor="
-              let killteam of selectionForm.get('wFaction')?.value?.killteams
-            "
-            [value]="killteam"
+    <!-- 03 · Card type -->
+    <section class="kt-step" [class.kt-step--active]="killTeam && !cardType">
+      <div class="kt-step__head">
+        <h2 class="kt-label kt-step__title">03 · Card type</h2>
+        <mat-icon *ngIf="!killTeam" class="kt-step__lock" aria-label="Locked">lock</mat-icon>
+      </div>
+      <ng-container *ngIf="killTeam; else lockedType">
+        <div class="kt-tiles" role="group" aria-label="Card type">
+          <button
+            *ngFor="let t of cardTypes"
+            type="button"
+            class="kt-tile"
+            [attr.aria-pressed]="cardType === t.value"
+            [disabled]="t.value === 'tacops' && !tacops.length"
+            [attr.aria-describedby]="t.value === 'tacops' && !tacops.length ? 'no-tacops' : null"
+            (click)="setCardType(t.value)"
           >
-            {{ killteam.killteamname }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field class="" [formGroup]="selectionForm">
-        <mat-label>Faction background</mat-label>
-        <mat-select
-          formControlName="wFactionBgd"
-          placeholder="Faction background"
-          (selectionChange)="updateBckg($event)"
-        >
-          <mat-option
-            *ngFor="let image of backgroundImages"
-            [value]="image.value"
+            {{ t.label }}
+            <small *ngIf="t.value === 'tacops' && !tacops.length">NONE</small>
+          </button>
+        </div>
+        <div id="no-tacops" class="kt-notice" *ngIf="!tacops.length && (tacopsReset || cardType !== 'tacops')">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span
+            ><b>{{ killTeamName }} has no Tac Ops.</b>
+            {{ tacopsReset ? 'Card type was reset to Operative.' : 'Choose Operative, Ploy or Equipment instead.' }}</span
           >
-            {{ image.label }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
+        </div>
+      </ng-container>
+      <ng-template #lockedType>
+        <p class="kt-step__hint">Choose a kill team first</p>
+      </ng-template>
+    </section>
 
-      <mat-form-field class="" [formGroup]="selectionForm">
-        <mat-label>Card type</mat-label>
-        <mat-select
-          formControlName="wCardType"
-          (valueChange)="typeSelect($event)"
+    <!-- 04 · Item -->
+    <section class="kt-step" [class.kt-step--active]="cardType && !hasItem">
+      <div class="kt-step__head">
+        <h2 class="kt-label kt-step__title">04 · {{ stepLabel }}</h2>
+        <span class="kt-count" *ngIf="cardType === 'operative'"
+          >{{ operatives.length }} OPERATIVES · {{ fireteams.length }} FIRETEAMS</span
         >
-          <mat-option value="operative"> Operative </mat-option>
-          <mat-option value="ploy"> Ploy </mat-option>
-          <mat-option value="equipment"> Equipment </mat-option>
-          <mat-option value="tacops"> Tac Ops </mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-
-    <div class="">
-      <div *ngIf="cardType === 'operative'">
+        <mat-icon *ngIf="!cardType" class="kt-step__lock" aria-label="Locked">lock</mat-icon>
+      </div>
+      <ng-container [ngSwitch]="cardType">
         <app-operative-selection
-          [card]="card"
-          [ploys]="ploys"
-          (ployEmitter)="changePloy($event)"
-          [allData]="allData"
-          [operatives]="operatives"
+          *ngSwitchCase="'operative'"
+          [fireteams]="fireteams"
           [weaponForm]="selectionForm"
         ></app-operative-selection>
-      </div>
-
-      <div *ngIf="cardType === 'ploy'">
         <app-ploy-selection
+          *ngSwitchCase="'ploy'"
           [card]="card"
           [ploys]="ploys"
           (ployEmitter)="changePloySelect($event)"
         ></app-ploy-selection>
-      </div>
-
-      <div *ngIf="cardType === 'equipment'">
         <app-equipment-selection
+          *ngSwitchCase="'equipment'"
           [card]="card"
           [equipment]="equipment"
           (equipmentEmitter)="changeEquipment($event)"
         ></app-equipment-selection>
-      </div>
-
-      <div *ngIf="cardType === 'tacops'">
         <app-tacops-selection
+          *ngSwitchCase="'tacops'"
           [card]="card"
           [tacops]="tacops"
           (tacopsEmitter)="changeTacops($event)"
         ></app-tacops-selection>
+        <p *ngSwitchDefault class="kt-step__hint">Choose a card type first</p>
+      </ng-container>
+    </section>
+
+    <!-- 05 · Style -->
+    <section class="kt-step">
+      <div class="kt-step__head">
+        <h2 class="kt-label kt-step__title">05 · Style</h2>
+        <mat-icon *ngIf="!cardType" class="kt-step__lock" aria-label="Locked">lock</mat-icon>
+      </div>
+      <ng-container *ngIf="cardType; else lockedStyle">
+        <div class="kt-field-wrap">
+          <span class="kt-row-field__label" id="lbl-header">Header background</span>
+          <div class="kt-swatches" role="group" aria-labelledby="lbl-header">
+            <button
+              *ngFor="let s of headerSwatches"
+              type="button"
+              class="kt-swatch"
+              [style.background]="s.value"
+              [attr.aria-label]="s.label"
+              [attr.aria-pressed]="backgroundColor === s.value"
+              (click)="setHeaderColor(s.value)"
+            ></button>
+            <button
+              type="button"
+              class="kt-swatch"
+              aria-label="Custom colour"
+              title="Custom colour"
+              [style.background]="backgroundColor"
+              [(colorPicker)]="backgroundColor"
+              cpPosition="bottom"
+              cpAlphaChannel="disabled"
+              cpOutputFormat="hex"
+            ></button>
+            <label class="kt-sr-only" for="hex-input">Header hex colour</label>
+            <input
+              id="hex-input"
+              class="kt-hex"
+              [value]="backgroundColor"
+              (change)="setHexColor($any($event.target).value)"
+              spellcheck="false"
+              maxlength="7"
+            />
+          </div>
+        </div>
+
+        <div class="kt-row-field">
+          <span class="kt-row-field__label" id="lbl-text">Header text</span>
+          <div class="kt-seg" role="group" aria-labelledby="lbl-text">
+            <button
+              *ngFor="let s of textSwatches"
+              type="button"
+              [attr.aria-pressed]="fontColor === s.value"
+              (click)="setFontColor(s.value)"
+            >
+              <span class="kt-seg__dot" [style.background]="s.value"></span>{{ s.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="kt-field-wrap">
+          <div class="kt-row-field">
+            <span class="kt-row-field__label" id="lbl-wm">Watermark</span>
+            <button type="button" class="kt-link-btn" (click)="showAllEmblems = !showAllEmblems">
+              {{ showAllEmblems ? 'Fewer emblems' : 'All ' + backgroundImages.length + ' options' }}
+            </button>
+          </div>
+          <div class="kt-emblems" role="group" aria-labelledby="lbl-wm">
+            <ng-container *ngFor="let image of visibleEmblems">
+              <button
+                *ngIf="!image.value"
+                type="button"
+                class="kt-emblem kt-emblem--none"
+                aria-label="No watermark"
+                [attr.aria-pressed]="!card.svgBckg"
+                (click)="updateBckg({ value: '' })"
+              >
+                NONE
+              </button>
+              <button
+                *ngIf="image.value"
+                type="button"
+                class="kt-emblem"
+                [title]="image.label"
+                [attr.aria-label]="image.label"
+                [attr.aria-pressed]="card.svgBckg === image.value"
+                (click)="updateBckg({ value: image.value })"
+              >
+                <img [src]="'/assets/pics/' + image.value + '.svg'" alt="" loading="lazy" />
+              </button>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #lockedStyle>
+        <p class="kt-step__hint">Unlocks after you choose a card type</p>
+      </ng-template>
+    </section>
+
+    <!-- 06 · Advanced (desktop only) -->
+    <section class="kt-step" *ngIf="isDesktop">
+      <div class="kt-step__head">
+        <h2 class="kt-label kt-step__title">06 · Advanced</h2>
+        <span class="kt-pill">DESKTOP</span>
+      </div>
+      <div class="kt-step__grid2">
+        <div class="kt-field-wrap">
+          <label class="kt-row-field__label" for="card-w">Width (px)</label>
+          <input
+            id="card-w"
+            class="kt-input"
+            type="number"
+            min="100"
+            max="4000"
+            [value]="cardWidth"
+            (change)="setSize('width', $any($event.target).value)"
+          />
+        </div>
+        <div class="kt-field-wrap">
+          <label class="kt-row-field__label" for="card-h">Height (px)</label>
+          <input
+            id="card-h"
+            class="kt-input"
+            type="number"
+            min="100"
+            max="4000"
+            [value]="cardHeight"
+            (change)="setSize('height', $any($event.target).value)"
+          />
+        </div>
+      </div>
+      <div class="kt-seg kt-seg--block" role="group" aria-label="Layout">
+        <button type="button" [attr.aria-pressed]="!dual" (click)="dual = false">Single</button>
+        <button
+          type="button"
+          [attr.aria-pressed]="dual"
+          [disabled]="cardType !== 'operative'"
+          (click)="dual = true"
+        >
+          Dual · abilities on 2nd card
+        </button>
+      </div>
+      <p class="kt-step__hint" *ngIf="cardType && cardType !== 'operative'">
+        Dual layout applies to operative cards.
+      </p>
+    </section>
+
+    <div class="kt-gen__export">
+      <button
+        type="button"
+        class="kt-btn kt-btn--primary kt-btn--lg kt-btn--block"
+        [disabled]="!hasItem || exporting"
+        (click)="downloadImage()"
+      >
+        <mat-icon aria-hidden="true">download</mat-icon>
+        {{ exporting ? 'Exporting…' : 'Export as image' }}
+      </button>
+      <span class="kt-gen__export-meta" *ngIf="hasItem"
+        >PNG · {{ totalWidth }} × {{ cardHeight }} PX · {{ isDual ? 'DUAL' : 'SINGLE' }}</span
+      >
+      <span class="kt-gen__export-meta" *ngIf="!hasItem">Pick an item to enable export</span>
+    </div>
+  </aside>
+
+  <!-- ================= PREVIEW ================= -->
+  <section #previewPane class="kt-gen__preview" aria-label="Live preview">
+    <div class="kt-gen__preview-inner">
+      <div class="kt-toolbar">
+        <span class="kt-toolbar__status" [class.is-idle]="!cardType">{{
+          cardType ? '● LIVE PREVIEW' : '○ PREVIEW · WAITING FOR INPUT'
+        }}</span>
+        <span class="kt-toolbar__crumb" *ngIf="killTeam">
+          {{ faction?.factionname }} / {{ killTeamName }}<ng-container *ngIf="hasItem">
+            / <b>{{ itemName }}</b></ng-container
+          >
+        </span>
+        <div class="kt-zoom" *ngIf="cardType">
+          <button type="button" aria-label="Zoom out" (click)="zoomBy(-0.1)">−</button>
+          <span aria-live="polite">{{ scalePercent }}%</span>
+          <button type="button" aria-label="Zoom in" (click)="zoomBy(0.1)">+</button>
+          <button type="button" class="kt-zoom__fit" (click)="fitToPane()">Fit</button>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="kt-empty" *ngIf="!cardType">
+        <div class="kt-ghost" aria-hidden="true">
+          <div class="kt-ghost__head">
+            <small>{{ killTeamName || 'KILL TEAM' }}</small><strong>Operative Name</strong>
+          </div>
+          <div class="kt-ghost__stats">
+            <span *ngFor="let s of ['M', 'APL', 'GA', 'DF', 'SV', 'W']">{{ s }}<b>–</b></span>
+          </div>
+          <div class="kt-ghost__lines">
+            <span class="is-short"></span><span style="width: 92%"></span><span style="width: 86%"></span>
+            <span class="is-short is-gap"></span><span style="width: 95%"></span><span style="width: 70%"></span>
+          </div>
+        </div>
+        <div class="kt-empty__copy">
+          <h2>Your card<br />starts here</h2>
+          <p>
+            Work through the steps. The preview updates live, and what you see is exactly what gets
+            exported.
+          </p>
+          <ol>
+            <li>
+              <span class="kt-empty__num" [class.is-current]="!killTeam">01</span>Choose a faction and
+              kill team
+            </li>
+            <li>
+              <span class="kt-empty__num" [class.is-current]="killTeam">02</span>Pick a card type and an
+              item
+            </li>
+            <li><span class="kt-empty__num">03</span>Style it, then export a PNG</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Live card -->
+      <div class="kt-stage" *ngIf="cardType">
+        <div
+          class="kt-stage__frame"
+          [style.width.px]="totalWidth * scale"
+          [style.height.px]="cardHeight * scale"
+        >
+          <span class="kt-corner kt-corner--tl"></span><span class="kt-corner kt-corner--tr"></span>
+          <span class="kt-corner kt-corner--bl"></span><span class="kt-corner kt-corner--br"></span>
+          <div class="kt-stage__scale" [style.transform]="'scale(' + scale + ')'">
+            <div #exportRoot class="kt-card-set" [ngSwitch]="cardType">
+              <!-- Operative -->
+              <ng-container *ngSwitchCase="'operative'">
+                <article class="kt-card kt-card--autofit" [style.width.px]="cardWidth" [style.height.px]="cardHeight">
+                  <app-main-stats
+                    [backgroundColor]="backgroundColor"
+                    [fontColor]="fontColor"
+                    [teamName]="killTeamName"
+                    [pageLabel]="isDual ? '1 / 2' : 'Operative'"
+                  ></app-main-stats>
+                  <app-abilities-notes *ngIf="!isDual" [dual]="false"></app-abilities-notes>
+                  <div class="kt-card__foot">
+                    <span>{{ isDual ? 'Abilities on card 2 →' : killTeamName }}</span
+                    ><span>KT Hub · unofficial</span>
+                  </div>
+                </article>
+                <article
+                  *ngIf="isDual"
+                  class="kt-card kt-card--autofit"
+                  [style.width.px]="cardWidth"
+                  [style.height.px]="cardHeight"
+                >
+                  <app-abilities-notes
+                    [dual]="true"
+                    [backgroundColor]="backgroundColor"
+                    [fontColor]="fontColor"
+                  ></app-abilities-notes>
+                  <div class="kt-card__foot">
+                    <span>{{ killTeamName }}</span><span>KT Hub · unofficial</span>
+                  </div>
+                </article>
+              </ng-container>
+
+              <!-- Ploy -->
+              <article
+                *ngSwitchCase="'ploy'"
+                class="kt-card"
+                [style.width.px]="cardWidth"
+                [style.height.px]="cardHeight"
+              >
+                <app-ploy-card
+                  [card]="card"
+                  [backgroundColor]="backgroundColor"
+                  [fontColor]="fontColor"
+                  [teamName]="killTeamName"
+                ></app-ploy-card>
+                <div class="kt-card__foot">
+                  <span>{{ card.ploy?.ploytype === 'T' ? 'Ploy · tactical' : 'Ploy · strategic' }}</span
+                  ><span>KT Hub · unofficial</span>
+                </div>
+              </article>
+
+              <!-- Equipment -->
+              <article
+                *ngSwitchCase="'equipment'"
+                class="kt-card"
+                [style.width.px]="cardWidth"
+                [style.height.px]="cardHeight"
+              >
+                <app-equipment-card
+                  [card]="card"
+                  [backgroundColor]="backgroundColor"
+                  [fontColor]="fontColor"
+                  [teamName]="killTeamName"
+                ></app-equipment-card>
+                <div class="kt-card__foot">
+                  <span>Equipment</span><span>KT Hub · unofficial</span>
+                </div>
+              </article>
+
+              <!-- Tac Op -->
+              <article
+                *ngSwitchCase="'tacops'"
+                class="kt-card"
+                [style.width.px]="cardWidth"
+                [style.height.px]="cardHeight"
+              >
+                <app-tacops-card
+                  [card]="card"
+                  [backgroundColor]="backgroundColor"
+                  [fontColor]="fontColor"
+                  [teamName]="killTeamName"
+                ></app-tacops-card>
+                <div class="kt-card__foot">
+                  <span>Tac Op</span><span>KT Hub · unofficial</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <span class="kt-stage__meta"
+          >{{ totalWidth }} × {{ cardHeight }} PX · SHOWN AT {{ scalePercent }}%<ng-container *ngIf="cardType === 'operative' && textFit < 1">
+            · TEXT SHRUNK TO {{ textFitPercent }}%</ng-container
+          ></span
+        >
+        <p class="kt-stage__warn" *ngIf="contentOverflows" role="status">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <span *ngIf="cardType === 'operative' && isDesktop && !isDual"
+            >This card is still too full at the smallest text size, so the bottom is cut off. Try
+            Abilities: names only, or Dual layout under Advanced.</span
+          >
+          <span *ngIf="!(cardType === 'operative' && isDesktop && !isDual)"
+            >This card is too full and the bottom is cut off. Try a taller card, or Abilities: names
+            only.</span
+          >
+        </p>
       </div>
     </div>
-  </mat-card>
-</div>
+  </section>
 
-<div *ngIf="cardType && screenType < 4" class="f-sa pt-2">
-  <button mat-raised-button disabled="false" (click)="downloadImage()">
-    Export as Image
-  </button>
-</div>
-
-<div class="p-4">
-  <!-- FIRST CARD OPERATIVE -->
-  <div *ngIf="cardType === 'operative'" class="f-sa wrap">
-    <div
-      #operativeCard
-      style="
-        margin-top: 1em;
-        display: flex;
-        justify-content: center;
-        border: 1px solid black;
-      "
+  <!-- Mobile sticky export -->
+  <div class="kt-gen__mobilebar">
+    <button
+      type="button"
+      class="kt-btn kt-btn--icon"
+      aria-label="Jump to preview"
+      [disabled]="!cardType"
+      (click)="scrollToPreview()"
     >
-      <mat-card
-        style="width: 100%; height: 100%; padding: 1em"
-        [ngStyle]="{ width: card.width + 'px', height: card.height + 'px' }"
-      >
-        <app-main-stats
-          [backgroundColor]="backgroundColor"
-          [fontColor]="fontColor"
-        ></app-main-stats>
-        <app-abilities-notes
-          style="overflow: overlay"
-          [dual]="dual"
-          *ngIf="!dual"
-        ></app-abilities-notes>
-      </mat-card>
-    </div>
-
-    <div
-      style="margin-top: 1em; margin-left: 1em"
-      *ngIf="dual && cardType === 'operative'"
+      <mat-icon aria-hidden="true">style</mat-icon>
+    </button>
+    <button
+      type="button"
+      class="kt-btn kt-btn--primary kt-btn--lg"
+      [disabled]="!hasItem || exporting"
+      (click)="downloadImage()"
     >
-      <mat-card
-        style="padding: 1em"
-        [ngStyle]="{ width: card.width + 'px', height: card.height + 'px' }"
-      >
-        <app-abilities-notes
-          style="overflow: overlay"
-          [dual]="dual"
-        ></app-abilities-notes>
-      </mat-card>
-    </div>
-  </div>
-
-  <!-- OPERATIVE CARD -->
-  <div
-    *ngIf="cardType === 'ploy'"
-    class="f-sa"
-    style="margin-top: 1em; margin-bottom: 3em"
-  >
-    <div style="justify-content: center; border: 1px solid black" #ployCard>
-      <mat-card
-        [ngStyle]="{ width: card.width + 'px', height: card.height + 'px' }"
-        style="padding: 1em"
-      >
-        <app-ploy-card
-          [card]="card"
-          [backgroundColor]="backgroundColor"
-          [fontColor]="fontColor"
-        ></app-ploy-card>
-      </mat-card>
-    </div>
-  </div>
-  <!-- EQUIPMENT CARD -->
-  <div
-    *ngIf="cardType === 'equipment'"
-    class="f-sa"
-    style="margin-top: 1em; margin-bottom: 3em"
-  >
-    <div
-      style="justify-content: center; border: 1px solid black"
-      #equipmentCard
-    >
-      <mat-card
-        [ngStyle]="{ width: card.width + 'px', height: card.height + 'px' }"
-        style="padding: 1em"
-      >
-        <app-equipment-card
-          [card]="card"
-          [equipment]="equipment"
-          [backgroundColor]="backgroundColor"
-          [fontColor]="fontColor"
-        ></app-equipment-card>
-      </mat-card>
-    </div>
-  </div>
-  <!-- TAC OPS CARD-->
-  <div
-    *ngIf="cardType === 'tacops'"
-    class="f-sa"
-    style="margin-top: 1em; margin-bottom: 3em"
-  >
-    <div style="justify-content: center; border: 1px solid black" #tacopsCard>
-      <mat-card
-        [ngStyle]="{ width: card.width + 'px', height: card.height + 'px' }"
-        style="padding: 1em"
-      >
-        <app-tacops-card
-          [card]="card"
-          [backgroundColor]="backgroundColor"
-          [fontColor]="fontColor"
-        ></app-tacops-card>
-      </mat-card>
-    </div>
+      <mat-icon aria-hidden="true">download</mat-icon>
+      {{ exporting ? 'Exporting…' : 'Export as image' }}
+    </button>
   </div>
 </div>

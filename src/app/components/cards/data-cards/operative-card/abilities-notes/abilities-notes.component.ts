@@ -1,35 +1,27 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Card } from '../../../card';
 import { CardsService } from 'src/app/services/cards.service';
 
+/** Operative abilities and unique actions; in Dual layout it renders a whole second card. */
 @Component({
   selector: 'app-abilities-notes',
   templateUrl: './abilities-notes.component.html',
-  styleUrls: ['./abilities-notes.component.scss']
+  styleUrls: ['./abilities-notes.component.scss'],
 })
-export class AbilitiesNotesComponent implements OnInit {
+export class AbilitiesNotesComponent {
   card!: Card;
-  @Input() dual:boolean = false;
+  @Input() dual = false;
+  @Input() backgroundColor = '#c54c21';
+  @Input() fontColor = '#ffffff';
 
-  constructor(private cardsService: CardsService) { }
-
-  ngOnInit() {
-    this.cardsService.card$.subscribe(value=>this.card=value);
+  constructor(cardsService: CardsService) {
+    cardsService.card$
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => (this.card = value));
   }
 
-  abilitiesLength(): boolean {
-    if (this.card?.abilities?.length !== undefined && this.card.abilities.length > 0) {
-      return true;
-    }
-    return false;
-  }
-
-  uniqueActionsLength():boolean{
-    if (this.card?.uniqueActions?.length !== undefined && this.card.uniqueActions.length > 0) {
-      return true;
-    }
-    return false;
+  get abilityNames(): string {
+    return (this.card.abilities ?? []).map((a) => a.title).join(', ');
   }
 }
-
-

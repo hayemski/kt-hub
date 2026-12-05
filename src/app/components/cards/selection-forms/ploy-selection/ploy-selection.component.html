@@ -1,14 +1,29 @@
-
-<div class="f-sa">
-  <mat-form-field class="" [formGroup]="weaponForm">
-    <mat-label>Ploy</mat-label>
-    <mat-select formControlName="wPloy">
-      <mat-option
-        *ngFor="let ploy of ploys"
-        [value]="ploy"
-      >
-        {{ ploy.ployname }}
-      </mat-option>
+<div class="kt-field-wrap" [formGroup]="weaponForm">
+  <label class="kt-sr-only" id="ploy-label">Ploy</label>
+  <mat-form-field
+    appearance="outline"
+    class="kt-field"
+    [class.kt-field--next]="!weaponForm.value.wPloy"
+  >
+    <mat-select
+      formControlName="wPloy"
+      placeholder="Choose a ploy…"
+      aria-labelledby="ploy-label"
+      panelClass="kt-panel"
+    >
+      <mat-select-trigger>{{ weaponForm.value.wPloy?.ployname }}</mat-select-trigger>
+      <mat-optgroup *ngIf="strategic.length" [label]="'Strategic ploys · ' + strategic.length">
+        <mat-option *ngFor="let ploy of strategic" [value]="ploy">
+          {{ ploy.ployname }}<span class="kt-opt-meta" *ngIf="ploy.CP">{{ ploy.CP }} CP</span>
+        </mat-option>
+      </mat-optgroup>
+      <mat-optgroup *ngIf="tactical.length" [label]="'Tactical ploys · ' + tactical.length">
+        <mat-option *ngFor="let ploy of tactical" [value]="ploy">
+          {{ ploy.ployname }}<span class="kt-opt-meta" *ngIf="ploy.CP">{{ ploy.CP }} CP</span>
+        </mat-option>
+      </mat-optgroup>
+      <mat-option *ngFor="let ploy of other" [value]="ploy">{{ ploy.ployname }}</mat-option>
     </mat-select>
   </mat-form-field>
 </div>
+<p class="kt-step__hint" *ngIf="!ploys.length">This kill team has no ploys.</p>

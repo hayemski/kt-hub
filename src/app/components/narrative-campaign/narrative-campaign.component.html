@@ -1,154 +1,230 @@
-<div class="form-container">
-    <div style="text-align:center">
-      <h1>
-        New Kill Team Narrative Campaign
-      </h1>
-    </div>
-  
-    <form>
-<!-- 5 columns for the first five fields -->
-<div style="display: flex; justify-content: space-between;">
-    <div style="flex: 1 1 calc(20% - 10px); margin-right: 20px;">
-        <label for="playerName">Player Name:</label>
-        <input id="playerName" style="width: 100%;">
-      </div>
-      <div style="flex: 1 1 calc(20% - 10px); margin-right: 20px;">
-        <label for="factionKeyword">Faction Keyword:</label>
-        <input id="factionKeyword" style="width: 100%;">
-      </div>
-    <div style="flex: 1 1 calc(20% - 10px); margin-right: 20px;">
-      <label for="killTeamName">Kill Team Name:</label>
-      <input id="killTeamName" style="width: 100%;">
-    </div>
-    <div style="flex: 1 1 calc(20% - 10px); margin-right: 20px;">
-      <label for="baseOfOperation">Base of Operation:</label>
-      <input id="baseOfOperation" style="width: 100%;">
-    </div>
-    <div style="flex: 1 1 calc(20% - 10px);">
-      <label for="quirks">Quirks:</label>
-      <input id="quirks" style="width: 100%;">
-    </div>
-  </div>
-  
-  
-<!-- Flexbox row with 3 columns -->
-<div style="display: flex; justify-content: space-between; margin-top: 16px; align-items: stretch;">
-  
-    <!-- Spec Ops Log -->
-    <div style="flex: 1 1 40%; margin-right: 10px; height: 150px;">
-      <label>Spec Ops Log:</label>
-      <table>
-        <tbody>
-            <tr>
-                <td style="width: 80%; padding-bottom: 10px;"><input style="width: 95%;"></td>
-                <td style="width: 5%; padding-bottom: 10px;"><input style="width: 100%;"></td>
-                <td style="width: 5%; padding-bottom: 10px;"><input style="width: 100%;"></td>
-              </tr>
-              <tr>
-                <td style="width: 80%; padding-bottom: 10px;"><input style="width: 95%;"></td>
-                <td style="width: 5%; padding-bottom: 10px;"><input style="width: 100%;"></td>
-                <td style="width: 5%; padding-bottom: 10px;"><input style="width: 100%;"></td>
-              </tr>
-              <tr>
-                <td style="width: 80%;"><input style="width: 95%;"></td>
-                <td style="width: 5%;"><input style="width: 100%;"></td>
-                <td style="width: 5%;"><input style="width: 100%;"></td>
-              </tr>
-        </tbody>
-      </table>
-    </div>
-    
-    <!-- Req Points and Asset Cap -->
-    <div style="flex: 1 1 5%; margin-right: 10px; height: 150px; text-align: center;">
-      <div style="margin-bottom: 10px;">
-        <label for="reqPoints">Req Points:</label>
-        <input id="reqPoints" style="width: 60%; height: 30px;">
-      </div>
+<div class="kt-camp" [class.kt-camp--all]="showAllRows">
+  <div class="kt-camp__wrap">
+    <div class="kt-camp__top">
       <div>
-        <label for="assetCap">Asset Cap:</label>
-        <input id="assetCap" style="width: 60%; height: 30px;">
+        <span class="kt-camp__eyebrow">NARRATIVE CAMPAIGN</span>
+        <h1>Roster sheet</h1>
+      </div>
+      <span class="kt-camp__saved" *ngIf="savedAt">Saved on this device · {{ savedAt | date: 'shortTime' }}</span>
+      <div class="kt-camp__actions">
+        <button type="button" class="kt-btn" (click)="clear()">Clear sheet</button>
+        <button type="button" class="kt-btn kt-btn--primary" (click)="print()">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>Print
+        </button>
       </div>
     </div>
-  
-    <!-- Strategic Assets -->
-    <div style="flex: 1 1 40%; margin-left: 10px; height: 150px;">
-      <label>Strategic Assets:</label>
-        <input style="width: 100%; margin-bottom: 5px;">
-        <input style="width: 100%; margin-bottom: 5px;">
-        <input style="width: 100%; margin-bottom: 5px;">
-        <input style="width: 100%; margin-bottom: 5px;">
-        <input style="width: 100%;">
-    </div>
-  
-  </div>
-  
-    <!-- 3 columns for Strategic Assets, Stash, and Notes -->
-<div class="form-row" style="margin-bottom: 0;">
-  
-    <!-- Stash -->
-    <div class="form-group">
-      <label>Stash:</label>
-      
-      <input style="height: 80px;">
-    </div>
-  
-    <!-- Notes -->
-    <div class="form-group">
-      <label>Notes:</label>
-      <input style="height: 80px;">
 
-    </div>
-  </div>
+    <article class="kt-sheet">
+      <div class="kt-sheet__band">
+        <span>CAMPAIGN ROSTER</span><small>KT HUB · RECORD SHEET</small>
+      </div>
 
-    <!-- Operatives Table -->
-    <h2>Operatives</h2>
-<table border="1">
-  <thead>
-    <tr>
-      <th style="width: 15%;">Name</th>
-      <th style="width: 15%;">Class</th>
-      <th style="width: 30%;">Loadout</th>
-      <th style="width: 30%;">BH</th>
-      <th style="width: 5%;">Rank</th>
-      <th style="width: 5%;">XP</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let operative of operatives">
-      <td><input [(ngModel)]="operative.name" style="width: 100%;"></td>
-      <td><input [(ngModel)]="operative.class" style="width: 100%;"></td>
-      <td><input [(ngModel)]="operative.loadout" style="width: 100%;"></td>
-      <td><input [(ngModel)]="operative.bh" style="width: 100%;"></td>
-      <td><input [(ngModel)]="operative.rank" style="width: 100%;"></td>
-      <td><input [(ngModel)]="operative.xp" style="width: 100%;"></td>
-    </tr>
-  </tbody>
-</table>
+      <form class="kt-sheet__body" (input)="save()" (submit)="$event.preventDefault()">
+        <!-- Kill team details -->
+        <section class="kt-sheet__details" aria-label="Kill team details">
+          <div class="kt-sfield">
+            <label for="playerName">Player name</label>
+            <input id="playerName" name="playerName" class="kt-line-input" [(ngModel)]="playerName" />
+          </div>
+          <div class="kt-sfield kt-sfield--half">
+            <label for="factionKeyword">Faction keyword</label>
+            <input
+              id="factionKeyword"
+              name="factionKeyword"
+              class="kt-line-input"
+              [(ngModel)]="factionKeyword"
+            />
+          </div>
+          <div class="kt-sfield kt-sfield--half">
+            <label for="killTeamName">Kill team name</label>
+            <input id="killTeamName" name="killTeamName" class="kt-line-input" [(ngModel)]="killTeamName" />
+          </div>
+          <div class="kt-sfield kt-sfield--wide">
+            <label for="baseOfOperation">Base of operation</label>
+            <input
+              id="baseOfOperation"
+              name="baseOfOperation"
+              class="kt-line-input"
+              [(ngModel)]="baseOfOperation"
+            />
+          </div>
+          <div class="kt-sfield kt-sfield--wide">
+            <label for="quirks">Quirks</label>
+            <input id="quirks" name="quirks" class="kt-line-input" [(ngModel)]="quirks" />
+          </div>
+        </section>
 
-    <!-- <button (click)="submit()">Create Campaign</button>-->
+        <div class="kt-sheet__row">
+          <!-- Spec Ops log -->
+          <section class="kt-sheet__specops">
+            <h2 class="kt-sheet-h">Spec Ops log</h2>
+            <table class="kt-specops">
+              <thead>
+                <tr>
+                  <th>SPEC OP</th>
+                  <th class="is-num">CURRENT</th>
+                  <th class="is-num">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let log of specOpsLog; let i = index; trackBy: trackByIndex">
+                  <td>
+                    <input
+                      class="kt-cell"
+                      [name]="'specOpsName' + i"
+                      [attr.aria-label]="'Spec op ' + (i + 1) + ' name'"
+                      [(ngModel)]="log.name"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      class="kt-cell kt-cell--num"
+                      inputmode="numeric"
+                      [name]="'specOpsCurrent' + i"
+                      [attr.aria-label]="'Spec op ' + (i + 1) + ' current'"
+                      [(ngModel)]="log.current"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      class="kt-cell kt-cell--num"
+                      inputmode="numeric"
+                      [name]="'specOpsTotal' + i"
+                      [attr.aria-label]="'Spec op ' + (i + 1) + ' total'"
+                      [(ngModel)]="log.total"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
 
-  </form>
-  
-  
-  <!-- Display the form data -->
-  <div *ngIf="submitted">
-    <h2>Your Campaign Details:</h2>
-    <p>Kill Team Name: {{ killTeamName }}</p>
-    <p>Player Name: {{ playerName }}</p>
-    <p>Faction Keyword: {{ factionKeyword }}</p>
-    <p>Base of Operation: {{ baseOfOperation }}</p>
-    <p>Quirks: {{ quirks }}</p>
-    <p>Spec Ops Log 1: {{ specOpsLog1 }}</p>
-    <p>Spec Ops Log 2: {{ specOpsLog2 }}</p>
-    <p>Spec Ops Log 3: {{ specOpsLog3 }}</p>
-    <p>Req Points: {{ reqPoints }}</p>
-    <p>Asset Cap: {{ assetCap }}</p>
-    <p>Strategic Assets 1: {{ strategicAsset1 }}</p>
-    <p>Strategic Assets 2: {{ strategicAsset2 }}</p>
-    <p>Strategic Assets 3: {{ strategicAsset3 }}</p>
-    <p>Strategic Assets 4: {{ strategicAsset4 }}</p>
-    <p>Strategic Assets 5: {{ strategicAsset5 }}</p>
-    <p>Stash: {{ stash }}</p>
-    <p>Notes: {{ notes }}</p>
+          <!-- Resources -->
+          <section class="kt-sheet__res" aria-label="Resources">
+            <div class="kt-res">
+              <label for="reqPoints">REQUISITION PTS</label>
+              <input id="reqPoints" name="reqPoints" type="number" min="0" [(ngModel)]="reqPoints" />
+              <div class="kt-res__btns">
+                <button type="button" aria-label="Decrease requisition points" (click)="step('reqPoints', -1)">−</button>
+                <button type="button" aria-label="Increase requisition points" (click)="step('reqPoints', 1)">+</button>
+              </div>
+            </div>
+            <div class="kt-res">
+              <label for="assetCap">ASSET CAPACITY</label>
+              <input id="assetCap" name="assetCap" type="number" min="0" [(ngModel)]="assetCap" />
+              <div class="kt-res__btns">
+                <button type="button" aria-label="Decrease asset capacity" (click)="step('assetCap', -1)">−</button>
+                <button type="button" aria-label="Increase asset capacity" (click)="step('assetCap', 1)">+</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Strategic assets -->
+          <section class="kt-sheet__assets">
+            <h2 class="kt-sheet-h">Strategic assets <small>{{ filledAssets }} / 5</small></h2>
+            <div class="kt-asset" *ngFor="let asset of strategicAssets; let i = index; trackBy: trackByIndex">
+              <span>{{ i + 1 | number: '2.0' }}</span>
+              <input
+                class="kt-line-input"
+                [name]="'strategicAsset' + i"
+                [attr.aria-label]="'Strategic asset ' + (i + 1)"
+                [(ngModel)]="strategicAssets[i]"
+              />
+            </div>
+          </section>
+        </div>
+
+        <div class="kt-sheet__notes">
+          <div class="kt-sfield">
+            <label class="kt-sheet-h" for="stash">Stash</label>
+            <textarea id="stash" name="stash" class="kt-textarea" rows="4" [(ngModel)]="stash"></textarea>
+          </div>
+          <div class="kt-sfield">
+            <label class="kt-sheet-h" for="notes">Notes</label>
+            <textarea id="notes" name="notes" class="kt-textarea" rows="4" [(ngModel)]="notes"></textarea>
+          </div>
+        </div>
+
+        <!-- Operatives -->
+        <section>
+          <h2 class="kt-sheet-h">Operatives <small>{{ filledOperatives }} / {{ operatives.length }}</small></h2>
+          <div class="kt-ops-wrap">
+            <table class="kt-ops">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>NAME</th>
+                  <th style="width: 15%">CLASS</th>
+                  <th style="width: 21%">LOADOUT</th>
+                  <th style="width: 23%">BATTLE HONOURS</th>
+                  <th style="width: 100px">RANK</th>
+                  <th style="width: 64px; text-align: center">XP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let operative of operatives; let i = index; trackBy: trackByIndex"
+                  [class.is-blank]="isBlank(operative) && i !== firstBlankIndex"
+                >
+                  <td class="kt-ops__n">{{ i + 1 | number: '2.0' }}</td>
+                  <td class="kt-ops__name">
+                    <input
+                      class="kt-cell"
+                      [name]="'opName' + i"
+                      [attr.aria-label]="'Operative ' + (i + 1) + ' name'"
+                      [(ngModel)]="operative.name"
+                    />
+                  </td>
+                  <td data-label="Class">
+                    <input
+                      class="kt-cell"
+                      [name]="'opClass' + i"
+                      [attr.aria-label]="'Operative ' + (i + 1) + ' class'"
+                      [(ngModel)]="operative.class"
+                    />
+                  </td>
+                  <td data-label="Loadout">
+                    <input
+                      class="kt-cell"
+                      [name]="'opLoadout' + i"
+                      [attr.aria-label]="'Operative ' + (i + 1) + ' loadout'"
+                      [(ngModel)]="operative.loadout"
+                    />
+                  </td>
+                  <td data-label="Battle honours">
+                    <input
+                      class="kt-cell"
+                      [name]="'opBh' + i"
+                      [attr.aria-label]="'Operative ' + (i + 1) + ' battle honours'"
+                      [(ngModel)]="operative.bh"
+                    />
+                  </td>
+                  <td class="kt-ops__rank">
+                    <input
+                      class="kt-cell"
+                      [name]="'opRank' + i"
+                      [attr.aria-label]="'Operative ' + (i + 1) + ' rank'"
+                      [(ngModel)]="operative.rank"
+                    />
+                  </td>
+                  <td class="kt-ops__xp">
+                    <input
+                      class="kt-cell kt-cell--num"
+                      inputmode="numeric"
+                      [name]="'opXp' + i"
+                      [attr.aria-label]="'Operative ' + (i + 1) + ' XP'"
+                      [(ngModel)]="operative.xp"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="kt-btn kt-ops__more" (click)="showAllRows = !showAllRows">
+            {{ showAllRows ? 'Show filled rows only' : 'Show all ' + operatives.length + ' rows' }}
+          </button>
+        </section>
+      </form>
+    </article>
   </div>
 </div>

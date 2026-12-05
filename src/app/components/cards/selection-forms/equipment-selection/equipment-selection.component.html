@@ -1,17 +1,21 @@
-<div class="">
-  <div class="f-sa">
-
-    <mat-form-field class="" [formGroup]="weaponForm">
-      <mat-label>Equipment</mat-label>
-      <mat-select formControlName="wEquipment">
-        <mat-option
-          *ngFor="let equipment of equipment"
-          [value]="equipment"
-        >
-          {{ equipment.eqname }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
-
+<div class="kt-field-wrap" [formGroup]="weaponForm">
+  <label class="kt-sr-only" id="equipment-label">Equipment</label>
+  <mat-form-field
+    appearance="outline"
+    class="kt-field"
+    [class.kt-field--next]="!weaponForm.value.wEquipment"
+  >
+    <mat-select
+      formControlName="wEquipment"
+      placeholder="Choose equipment…"
+      aria-labelledby="equipment-label"
+      panelClass="kt-panel"
+    >
+      <mat-select-trigger>{{ weaponForm.value.wEquipment?.eqname }}</mat-select-trigger>
+      <mat-option *ngFor="let item of equipment" [value]="item">
+        {{ item.eqname }}<span class="kt-opt-meta" *ngIf="item.eqpts">{{ item.eqpts }} EP</span>
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
 </div>
+<p class="kt-step__hint" *ngIf="!equipment.length">This kill team has no equipment.</p>

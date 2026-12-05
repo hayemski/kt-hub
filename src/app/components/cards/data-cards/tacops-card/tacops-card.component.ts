@@ -1,20 +1,23 @@
-import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Card } from '../../card';
+import { archetypeColor, archetypeLabel } from '../../cards-config';
 
 @Component({
   selector: 'app-tacops-card',
   templateUrl: './tacops-card.component.html',
   styleUrls: ['./tacops-card.component.css'],
-  encapsulation: ViewEncapsulation.None, // Add this line
 })
-export class TacopsCardComponent implements OnInit {
+export class TacopsCardComponent {
   @Input() card!: Card;
-  @Input() backgroundColor!: string;
-  @Input() fontColor!: string;
+  @Input() backgroundColor = '#1e2023';
+  @Input() fontColor = '#ffffff';
+  @Input() teamName = '';
 
-  constructor() { }
-
-  ngOnInit() {
+  get archetype(): string {
+    return archetypeLabel(this.card.tacops?.archetype);
   }
 
+  get bandColor(): string {
+    return archetypeColor(this.card.tacops?.archetype);
+  }
 }
