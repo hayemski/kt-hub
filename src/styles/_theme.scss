@@ -102,7 +102,14 @@ $kt-theme: mat.define-dark-theme(
 );
 
 @include mat.core();
-@include mat.all-component-themes($kt-theme);
+// Only the components the app uses (see material.module.ts); all-component-themes would add
+// CSS for every Material component.
+@include mat.core-theme($kt-theme);
+@include mat.form-field-theme($kt-theme);
+@include mat.input-theme($kt-theme);
+@include mat.select-theme($kt-theme);
+@include mat.expansion-theme($kt-theme);
+@include mat.icon-theme($kt-theme);
 @include mat.form-field-density(-2);
 @include mat.select-density(-2);
 

@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 export interface SpecOpsLogEntry {
   name: string;
@@ -44,6 +46,9 @@ const blankOperative = (): CampaignOperative => ({
 
 @Component({
   selector: 'app-narrative-campaign',
+  standalone: true,
+  // Standalone so the route can load it lazily, outside the main bundle.
+  imports: [CommonModule, FormsModule],
   templateUrl: './narrative-campaign.component.html',
   styleUrls: ['./narrative-campaign.component.css'],
 })

@@ -7,3 +7,15 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Fonts never change in place (a new font gets a new file name), so browsers can keep them.
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Images and icons may be replaced under the same name: cache for a week.
+[[headers]]
+  for = "/assets/pics/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

@@ -694,7 +694,7 @@
     small {
       font: 500 11px var(--kt-mono);
       letter-spacing: 0.16em;
-      color: var(--kt-disabled);
+      color: var(--kt-muted);
     }
     strong {
       font: 400 36px/1 var(--kt-display);
@@ -715,7 +715,7 @@
       justify-content: center;
       border-right: 1px solid var(--kt-line);
       font: 500 12px var(--kt-cond);
-      color: var(--kt-disabled);
+      color: var(--kt-muted);
     }
     span:last-child {
       border-right: 0;

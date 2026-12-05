@@ -5,7 +5,15 @@
       <h1>Build a card</h1>
       <span class="kt-label">{{ stepsDone }} / 4 set</span>
     </div>
-    <div class="kt-progress" [attr.aria-label]="stepsDone + ' of 4 steps done'">
+    <div
+      class="kt-progress"
+      role="progressbar"
+      aria-label="Steps done"
+      aria-valuemin="0"
+      aria-valuemax="4"
+      [attr.aria-valuenow]="stepsDone"
+      [attr.aria-valuetext]="stepsDone + ' of 4 steps done'"
+    >
       <span *ngFor="let i of [0, 1, 2, 3]" [class.is-done]="i < stepsDone"></span>
     </div>
 
@@ -17,7 +25,7 @@
           <mat-form-field appearance="outline" class="kt-field" [class.kt-field--next]="!faction">
             <mat-select
               formControlName="wFaction"
-              placeholder="Choose a faction…"
+              [placeholder]="loadingData ? 'Loading factions…' : 'Choose a faction…'"
               aria-labelledby="lbl-faction"
               panelClass="kt-panel"
             >
@@ -46,7 +54,7 @@
         </div>
       </div>
       <p class="kt-step__hint" *ngIf="!faction">
-        <mat-icon class="kt-step__lock" aria-hidden="true">info</mat-icon>
+        <mat-icon class="kt-step__lock" aria-hidden="true" svgIcon="info"></mat-icon>
         Start with a faction, then pick one of its kill teams.
       </p>
     </section>
@@ -55,7 +63,7 @@
     <section class="kt-step" [class.kt-step--active]="killTeam && !cardType">
       <div class="kt-step__head">
         <h2 class="kt-label kt-step__title">03 · Card type</h2>
-        <mat-icon *ngIf="!killTeam" class="kt-step__lock" aria-label="Locked">lock</mat-icon>
+        <mat-icon *ngIf="!killTeam" class="kt-step__lock" aria-hidden="false" role="img" aria-label="Locked" svgIcon="lock"></mat-icon>
       </div>
       <ng-container *ngIf="killTeam; else lockedType">
         <div class="kt-tiles" role="group" aria-label="Card type">
@@ -73,7 +81,7 @@
           </button>
         </div>
         <div id="no-tacops" class="kt-notice" *ngIf="!tacops.length && (tacopsReset || cardType !== 'tacops')">
-          <mat-icon aria-hidden="true">info</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="info"></mat-icon>
           <span
             ><b>{{ killTeamName }} has no Tac Ops.</b>
             {{ tacopsReset ? 'Card type was reset to Operative.' : 'Choose Operative, Ploy or Equipment instead.' }}</span
@@ -92,7 +100,7 @@
         <span class="kt-count" *ngIf="cardType === 'operative'"
           >{{ operatives.length }} OPERATIVES · {{ fireteams.length }} FIRETEAMS</span
         >
-        <mat-icon *ngIf="!cardType" class="kt-step__lock" aria-label="Locked">lock</mat-icon>
+        <mat-icon *ngIf="!cardType" class="kt-step__lock" aria-hidden="false" role="img" aria-label="Locked" svgIcon="lock"></mat-icon>
       </div>
       <ng-container [ngSwitch]="cardType">
         <app-operative-selection
@@ -126,7 +134,7 @@
     <section class="kt-step">
       <div class="kt-step__head">
         <h2 class="kt-label kt-step__title">05 · Style</h2>
-        <mat-icon *ngIf="!cardType" class="kt-step__lock" aria-label="Locked">lock</mat-icon>
+        <mat-icon *ngIf="!cardType" class="kt-step__lock" aria-hidden="false" role="img" aria-label="Locked" svgIcon="lock"></mat-icon>
       </div>
       <ng-container *ngIf="cardType; else lockedStyle">
         <div class="kt-field-wrap">
@@ -272,7 +280,7 @@
         [disabled]="!hasItem || exporting"
         (click)="downloadImage()"
       >
-        <mat-icon aria-hidden="true">download</mat-icon>
+        <mat-icon aria-hidden="true" svgIcon="download"></mat-icon>
         {{ exporting ? 'Exporting…' : 'Export as image' }}
       </button>
       <span class="kt-gen__export-meta" *ngIf="hasItem"
@@ -443,7 +451,7 @@
           ></span
         >
         <p class="kt-stage__warn" *ngIf="contentOverflows" role="status">
-          <mat-icon aria-hidden="true">warning</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="warning"></mat-icon>
           <span *ngIf="cardType === 'operative' && isDesktop && !isDual"
             >This card is still too full at the smallest text size, so the bottom is cut off. Try
             Abilities: names only, or Dual layout under Advanced.</span
@@ -466,7 +474,7 @@
       [disabled]="!cardType"
       (click)="scrollToPreview()"
     >
-      <mat-icon aria-hidden="true">style</mat-icon>
+      <mat-icon aria-hidden="true" svgIcon="style"></mat-icon>
     </button>
     <button
       type="button"
@@ -474,7 +482,7 @@
       [disabled]="!hasItem || exporting"
       (click)="downloadImage()"
     >
-      <mat-icon aria-hidden="true">download</mat-icon>
+      <mat-icon aria-hidden="true" svgIcon="download"></mat-icon>
       {{ exporting ? 'Exporting…' : 'Export as image' }}
     </button>
   </div>

@@ -11,6 +11,9 @@
 
 .kt-app__main {
   flex: 1;
+  // At least a screen tall, so the footer starts below the fold and cannot jump while a page
+  // (or its fonts) loads.
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   min-width: 0;

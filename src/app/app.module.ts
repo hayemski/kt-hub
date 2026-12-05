@@ -15,7 +15,6 @@ import { WeaponsComponent } from './components/cards/data-cards/operative-card/w
 import { ColorPickerModule } from 'ngx-color-picker';
 import { EquipmentSelectionComponent } from './components/cards/selection-forms/equipment-selection/equipment-selection.component';
 import { TacopsCardComponent } from './components/cards/data-cards/tacops-card/tacops-card.component';
-import { NarrativeCampaignComponent } from './components/narrative-campaign/narrative-campaign.component';
 import { MainStatsComponent } from './components/cards/data-cards/operative-card/main-stats/main-stats.component';
 import { WeaponFormComponent } from './components/cards/forms/weapon-form/weapon-form.component';
 import { MainStatsFormComponent } from './components/cards/forms/main-stats-form/main-stats-form.component';
@@ -41,8 +40,7 @@ import { TacopsSelectionComponent } from './components/cards/selection-forms/tac
     EquipmentCardComponent,
     EquipmentSelectionComponent,
     TacopsSelectionComponent,
-    TacopsCardComponent,
-    NarrativeCampaignComponent
+    TacopsCardComponent
   ],
   imports: [
     BrowserModule,

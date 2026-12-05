@@ -13,8 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Card, Ploy } from './card';
 import { FormGroup } from '@angular/forms';
-import html2canvas from 'html2canvas';
-import { allData } from 'src/app/data/compendium';
+import { CompendiumService } from 'src/app/services/compendium.service';
 import { CardsService } from 'src/app/services/cards.service';
 import {
   CardType,
@@ -27,9 +26,50 @@ import { ScreenType } from 'src/app/models/screen-type';
 import { fitCardText, overflows } from './card-fit';
 
 /** Removes characters that are invalid in file names. */
-export function toFileName(name: string | undefined, fallback = 'card'): string {
+export function toFileName(
+  name: string | undefined,
+  fallback = 'card'
+): string {
   const cleaned = (name ?? '').replace(/[\\/:*?"<>|]+/g, '').trim();
   return (cleaned || fallback) + '.png';
+}
+
+/**
+ * Runs `fn` once the page has shown its first content (the browser's first-contentful-paint
+ * entry), or after `maxWaitMs` if that never comes, e.g. in a tab opened in the background.
+ */
+export function afterFirstPaint(fn: () => void, maxWaitMs = 2500): void {
+  let done = false;
+  const run = () => {
+    if (!done) {
+      done = true;
+      setTimeout(fn);
+    }
+  };
+  const painted = () =>
+    typeof performance !== 'undefined' &&
+    typeof performance.getEntriesByName === 'function' &&
+    performance.getEntriesByName('first-contentful-paint').length > 0;
+
+  if (
+    painted() ||
+    typeof PerformanceObserver === 'undefined' ||
+    !PerformanceObserver.supportedEntryTypes?.includes('paint')
+  ) {
+    run();
+    return;
+  }
+  const observer = new PerformanceObserver(() => {
+    if (painted()) {
+      observer.disconnect();
+      run();
+    }
+  });
+  observer.observe({ type: 'paint', buffered: true });
+  setTimeout(() => {
+    observer.disconnect();
+    run();
+  }, maxWaitMs);
 }
 
 /** Gap between the two cards of the Dual layout, in card pixels. */
@@ -44,11 +84,14 @@ const EMBLEMS_COLLAPSED = 11;
   styleUrls: ['./cards.component.scss'],
 })
 export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
-  @ViewChild('exportRoot', { static: false }) exportRoot?: ElementRef<HTMLElement>;
-  @ViewChild('previewPane', { static: false }) previewPane?: ElementRef<HTMLElement>;
+  @ViewChild('exportRoot', { static: false })
+  exportRoot?: ElementRef<HTMLElement>;
+  @ViewChild('previewPane', { static: false })
+  previewPane?: ElementRef<HTMLElement>;
 
   private destroyRef = inject(DestroyRef);
   private zone = inject(NgZone);
+  private compendium = inject(CompendiumService);
 
   readonly ScreenType = ScreenType;
   readonly cardTypes: { value: CardType; label: string }[] = [
@@ -62,7 +105,9 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
   readonly backgroundImages = backgroundImages;
 
   dual = false;
-  allData: any = allData;
+  allData: any[] = [];
+  /** True until the game data has loaded. */
+  loadingData = true;
   cardType: CardType | '' = '';
   fireteams: any[] = [];
   operatives: any[] = [];
@@ -102,6 +147,23 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
   ) {}
 
   ngOnInit() {
+    // The game data is large: start fetching it only once the page has shown content, so it never
+    // competes with the first render for bandwidth.
+    let destroyed = false;
+    this.destroyRef.onDestroy(() => (destroyed = true));
+    afterFirstPaint(() => {
+      if (destroyed) {
+        return;
+      }
+      this.compendium
+        .factions()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((factions) => {
+          this.allData = factions;
+          this.loadingData = false;
+        });
+    });
+
     this.cssUtilsService.ScreenType$.pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe((data) => (this.screenType = data));
@@ -181,7 +243,9 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
   /** Fits operative text, then flags any card that still overflows. */
   private measureCards() {
     const root = this.exportRoot?.nativeElement;
-    const cards = root ? Array.from(root.querySelectorAll<HTMLElement>('.kt-card')) : [];
+    const cards = root
+      ? Array.from(root.querySelectorAll<HTMLElement>('.kt-card'))
+      : [];
     const fits = cards
       .filter((el) => el.classList.contains('kt-card--autofit'))
       .map((el) => this.autoFit(el));
@@ -216,7 +280,8 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
 
   @HostListener('window:resize')
   onResize() {
-    this.paneWidth = this.previewPane?.nativeElement.clientWidth ?? this.paneWidth;
+    this.paneWidth =
+      this.previewPane?.nativeElement.clientWidth ?? this.paneWidth;
   }
 
   private applyKillTeam(value: any) {
@@ -277,11 +342,16 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
 
   /** Steps done out of four: faction, kill team, card type, item. */
   get stepsDone(): number {
-    return [this.faction, this.killTeam, this.cardType, this.hasItem].filter(Boolean).length;
+    return [this.faction, this.killTeam, this.cardType, this.hasItem].filter(
+      Boolean
+    ).length;
   }
 
   get isDesktop(): boolean {
-    return this.screenType === ScreenType.smallDesktop || this.screenType === ScreenType.largeDesktop;
+    return (
+      this.screenType === ScreenType.smallDesktop ||
+      this.screenType === ScreenType.largeDesktop
+    );
   }
 
   get isDual(): boolean {
@@ -303,7 +373,9 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
       return this.backgroundImages;
     }
     const first = this.backgroundImages.slice(0, EMBLEMS_COLLAPSED);
-    const current = this.backgroundImages.find((b) => b.value === this.card.svgBckg);
+    const current = this.backgroundImages.find(
+      (b) => b.value === this.card.svgBckg
+    );
     return current && !first.includes(current) ? [...first, current] : first;
   }
 
@@ -323,7 +395,9 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
 
   get fitScale(): number {
     const availW = Math.max(160, this.paneWidth - (this.isDesktop ? 96 : 32));
-    const availH = this.isDesktop ? Math.max(320, window.innerHeight - 64 - 60 - 150) : Infinity;
+    const availH = this.isDesktop
+      ? Math.max(320, window.innerHeight - 64 - 60 - 150)
+      : Infinity;
     return Math.min(1, availW / this.totalWidth, availH / this.cardHeight);
   }
 
@@ -380,7 +454,9 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
   }
 
   updateBckg(event: { value: string }) {
-    this.selectionForm.get('wFactionBgd')?.setValue(event.value, { emitEvent: false });
+    this.selectionForm
+      .get('wFactionBgd')
+      ?.setValue(event.value, { emitEvent: false });
     this.cardsService.updateBckg(event.value);
   }
 
@@ -404,7 +480,10 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
   }
 
   scrollToPreview() {
-    this.previewPane?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.previewPane?.nativeElement.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
   }
 
   downloadImage() {
@@ -416,18 +495,24 @@ export class CardsComponent implements OnInit, AfterViewInit, AfterViewChecked {
 
   private exportElement(element: ElementRef<HTMLElement>, name?: string) {
     this.exporting = true;
-    // The preview is scaled with a CSS transform; render the clone at full size.
-    html2canvas(element.nativeElement, {
-      scale: 2.85,
-      backgroundColor: null,
-      width: this.totalWidth,
-      height: this.cardHeight,
-      onclone: (doc) => {
-        doc.querySelectorAll<HTMLElement>('.kt-stage__scale').forEach((el) => {
-          el.style.transform = 'none';
-        });
-      },
-    })
+    // html2canvas is only needed here, so it loads on the first export instead of with the page.
+    import('html2canvas')
+      .then(({ default: html2canvas }) =>
+        // The preview is scaled with a CSS transform; render the clone at full size.
+        html2canvas(element.nativeElement, {
+          scale: 2.85,
+          backgroundColor: null,
+          width: this.totalWidth,
+          height: this.cardHeight,
+          onclone: (doc) => {
+            doc
+              .querySelectorAll<HTMLElement>('.kt-stage__scale')
+              .forEach((el) => {
+                el.style.transform = 'none';
+              });
+          },
+        })
+      )
       .then((canvas) => {
         const link = document.createElement('a');
         link.download = toFileName(name);
