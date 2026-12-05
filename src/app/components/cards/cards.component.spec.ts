@@ -4,7 +4,7 @@ import { TEST_IMPORTS } from 'src/app/testing/test-helpers';
 import { CardsService } from 'src/app/services/cards.service';
 import { CssUtilsService } from 'src/app/services/css-utils.service';
 import { ScreenType } from 'src/app/models/screen-type';
-import { allData } from 'src/app/data/compendium';
+import allData from 'src/app/data/compendium.json';
 import { CardsComponent, toFileName } from './cards.component';
 
 describe('toFileName', () => {

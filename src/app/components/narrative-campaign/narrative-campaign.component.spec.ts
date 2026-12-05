@@ -8,8 +8,7 @@ describe('NarrativeCampaignComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations: [NarrativeCampaignComponent],
+      imports: [FormsModule, NarrativeCampaignComponent],
     }).compileComponents();
 
     localStorage.clear();
@@ -39,8 +38,7 @@ describe('NarrativeCampaignComponent storage', () => {
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations: [NarrativeCampaignComponent],
+      imports: [FormsModule, NarrativeCampaignComponent],
     }).compileComponents();
   });
 
